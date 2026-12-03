@@ -174,6 +174,29 @@ export interface VendorPayoutItem {
   date: string;
 }
 
+export interface WalletTransaction {
+  id: string;
+  type: "TOPUP" | "WITHDRAW" | "PARKING_DEBIT" | "REFUND_CREDIT" | "HOST_PAYOUT";
+  title: string;
+  subtitle: string;
+  amount: number;
+  refId: string;
+  timestamp: string;
+}
+
+export interface BankAccountInfo {
+  accountHolder: string;
+  phone: string;
+  email: string;
+  upiId: string;
+  bankName: string;
+  accountNumberMasked: string;
+  ifsc: string;
+  dlNumber: string;
+  panMasked: string;
+  kycVerified: boolean;
+}
+
 export type FeatureKey =
   | "timeSlotBooking"
   | "vehicleGarage"

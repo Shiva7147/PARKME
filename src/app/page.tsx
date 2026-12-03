@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { ParkVoltProvider, useParkVolt } from "@/lib/store";
+import { LaunchExperience } from "@/components/LaunchExperience";
 import { MobileBottomTabBar, ShellHeader } from "@/components/ShellHeader";
 import { OnboardingTourModal } from "@/components/mobile/OnboardingScreens";
 import { FeatureCheckModal } from "@/components/FeatureCheckModal";
@@ -27,12 +28,24 @@ import { AdminDashboard } from "@/components/admin/AdminDashboard";
 
 function AppShell() {
   const { viewMode, userRole, mobileScreen, selectedSpotId } = useParkVolt();
+  const [launchStage, setLaunchStage] = useState<null | "splash" | "choose">(
+    "splash"
+  );
   const [tourOpen, setTourOpen] = useState(false);
   const [featuresOpen, setFeaturesOpen] = useState(false);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
   }, [mobileScreen, viewMode, userRole]);
+
+  if (launchStage !== null) {
+    return (
+      <LaunchExperience
+        initialStage={launchStage}
+        onComplete={() => setLaunchStage(null)}
+      />
+    );
+  }
 
   const renderMobileAppView = () => {
     switch (mobileScreen) {
@@ -68,10 +81,11 @@ function AppShell() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F7F7F6] text-[#18181B]">
+    <div className="min-h-screen flex flex-col bg-[#F6F5F1] text-[#171717] pv-enter">
       <ShellHeader
         onOpenTour={() => setTourOpen(true)}
         onOpenFeatures={() => setFeaturesOpen(true)}
+        onOpenWorkspace={() => setLaunchStage("choose")}
       />
 
       <main className="flex-1 w-full max-w-[1360px] mx-auto px-3.5 sm:px-6 pt-4 pb-28 lg:py-6 lg:pb-10">

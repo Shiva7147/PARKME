@@ -26,9 +26,11 @@ import { ParkVoltLogo, UserAvatar } from "./ParkVoltAssets";
 export function ShellHeader({
   onOpenTour,
   onOpenFeatures,
+  onOpenWorkspace,
 }: {
   onOpenTour: () => void;
   onOpenFeatures: () => void;
+  onOpenWorkspace?: () => void;
 }) {
   const {
     viewMode,
@@ -171,9 +173,10 @@ export function ShellHeader({
             <button
               type="button"
               onClick={onOpenFeatures}
-              className="h-8 sm:h-9 px-2 sm:px-2.5 rounded-xl bg-[#FEF3C7] border border-[#FDE68A] text-[11px] font-semibold text-[#B45309] whitespace-nowrap cursor-pointer tabular-nums inline-flex items-center gap-1 active:scale-95"
+              aria-label="Open feature guide"
+              className="h-8 sm:h-9 px-2 sm:px-2.5 rounded-xl bg-[#F6F5F1] border border-[#E5E4DF] text-[11px] font-semibold text-[#171717] whitespace-nowrap cursor-pointer tabular-nums inline-flex items-center gap-1 active:scale-95"
             >
-              <CheckSquare className="w-3 h-3 sm:w-3.5 sm:h-3.5" strokeWidth={1.75} />
+              <CheckSquare className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#C2410C]" strokeWidth={1.75} />
               <span>{testedCount}/8</span>
             </button>
             <button
@@ -226,13 +229,23 @@ export function ShellHeader({
 
           {/* Right Desktop Controls (lg+) */}
           <div className="hidden lg:flex items-center gap-2 shrink-0">
+            {onOpenWorkspace && (
+              <button
+                type="button"
+                onClick={onOpenWorkspace}
+                className="px-2.5 py-1.5 rounded-lg bg-[#F6F5F1] border border-[#E5E4DF] text-[11px] font-semibold text-[#171717] hover:border-[#171717] cursor-pointer"
+              >
+                Role &amp; Car
+              </button>
+            )}
+
             <button
               type="button"
               onClick={onOpenFeatures}
-              className="px-2.5 py-1.5 rounded-lg bg-[#FEF3C7]/70 border border-[#FDE68A] text-[11px] font-semibold text-[#B45309] hover:bg-[#FEF3C7] inline-flex items-center gap-1 cursor-pointer tabular-nums"
+              className="px-2.5 py-1.5 rounded-lg bg-[#F6F5F1] border border-[#E5E4DF] text-[11px] font-medium text-[#52525B] hover:text-[#171717] inline-flex items-center gap-1 cursor-pointer tabular-nums"
             >
-              <CheckSquare className="w-3.5 h-3.5" />
-              <span>Check Features ({testedCount}/8)</span>
+              <CheckSquare className="w-3.5 h-3.5 text-[#C2410C]" />
+              <span>Walkthrough ({testedCount}/8)</span>
             </button>
 
             <button

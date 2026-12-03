@@ -36,12 +36,12 @@ export function AiSupportScreen() {
           <ChevronLeft className="w-4 h-4" />
         </button>
         <div className="text-center">
-          <p className="text-sm font-semibold text-[#18181B] flex items-center justify-center gap-1.5">
-            <MessageSquareText className="w-4 h-4 text-[#D97706]" />
-            <span>AI Support &amp; Auto-Refund Desk</span>
+          <p className="text-sm font-semibold text-[#171717] flex items-center justify-center gap-1.5">
+            <MessageSquareText className="w-4 h-4 text-[#C2410C]" />
+            <span>Help &amp; Instant Refunds</span>
           </p>
           <p className="text-[11px] text-[#71717A]">
-            Deterministic policy guardrails • Instant Razorpay refunds
+            24/7 Support • Instant UPI &amp; Wallet Refunds
           </p>
         </div>
         <div className="w-9" />

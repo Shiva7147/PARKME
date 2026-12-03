@@ -11,6 +11,7 @@ import {
   AiChatMessage,
   AppNotification,
   AppViewMode,
+  BankAccountInfo,
   Booking,
   DisputeCase,
   FeatureKey,
@@ -20,10 +21,12 @@ import {
   VehicleType,
   VendorKycItem,
   VendorPayoutItem,
+  WalletTransaction,
 } from "./types";
 import {
   buildDailySlots,
   formatHourLabel,
+  INITIAL_BANK_ACCOUNT,
   INITIAL_BOOKINGS,
   INITIAL_DISPUTES,
   INITIAL_KYC_QUEUE,
@@ -31,6 +34,7 @@ import {
   INITIAL_PAYOUTS,
   INITIAL_SPOTS,
   INITIAL_VEHICLES,
+  INITIAL_WALLET_TRANSACTIONS,
 } from "./mock-data";
 
 interface ParkVoltContextValue {
@@ -42,7 +46,13 @@ interface ParkVoltContextValue {
   setUserRole: (r: "driver" | "vendor") => void;
 
   walletBalance: number;
-  topUpWallet: (amount: number) => void;
+  walletTransactions: WalletTransaction[];
+  bankAccount: BankAccountInfo;
+  updateBankAccount: (updates: Partial<BankAccountInfo>) => void;
+  topUpWallet: (amount: number, sourceLabel?: string) => void;
+  withdrawFromWallet: (amount: number, destinationLabel?: string) => boolean;
+  checkoutPending: boolean;
+  setCheckoutPending: (pending: boolean) => void;
   promoApplied: boolean;
   applyPromoCode: (code: string) => boolean;
   clearPromoCode: () => void;
@@ -149,6 +159,13 @@ export function ParkVoltProvider({ children }: { children: React.ReactNode }) {
   const [userRole, setUserRole] = useState<"driver" | "vendor">("driver");
 
   const [walletBalance, setWalletBalance] = useState<number>(4250);
+  const [walletTransactions, setWalletTransactions] = useState<
+    WalletTransaction[]
+  >(INITIAL_WALLET_TRANSACTIONS);
+  const [bankAccount, setBankAccount] = useState<BankAccountInfo>(
+    INITIAL_BANK_ACCOUNT
+  );
+  const [checkoutPending, setCheckoutPending] = useState<boolean>(false);
   const [promoApplied, setPromoApplied] = useState<boolean>(false);
   const [vendorAvailableBalance, setVendorAvailableBalance] =
     useState<number>(2637);
@@ -240,9 +257,59 @@ export function ParkVoltProvider({ children }: { children: React.ReactNode }) {
     notify(`Added ${name} (${plate.toUpperCase()})`, "Vehicle Added");
   };
 
-  const topUpWallet = (amount: number) => {
-    setWalletBalance((b) => b + amount);
-    notify(`Added ₹${amount} to ParkVolt Wallet via UPI.`, "Wallet Topped Up");
+  const topUpWallet = (amount: number, sourceLabel = "UPI Autopay") => {
+    const clean = Math.max(10, Math.round(amount));
+    const refId = `UTR${Math.floor(52010000000 + Math.random() * 89999999)}`;
+    setWalletBalance((b) => b + clean);
+    setWalletTransactions((prev) => [
+      {
+        id: `TXN-${Math.floor(9100 + Math.random() * 890)}`,
+        type: "TOPUP",
+        title: "Wallet Top-up",
+        subtitle: `Added via ${sourceLabel}`,
+        amount: clean,
+        refId,
+        timestamp: "Just now",
+      },
+      ...prev,
+    ]);
+    notify(`Added ₹${clean} to ParkVolt Wallet.`, "Wallet Credited");
+  };
+
+  const withdrawFromWallet = (
+    amount: number,
+    destinationLabel = `${bankAccount.bankName} ${bankAccount.accountNumberMasked}`
+  ) => {
+    const clean = Math.round(amount);
+    if (!clean || clean <= 0) {
+      notify("Enter a valid withdrawal amount.");
+      return false;
+    }
+    if (clean > walletBalance) {
+      notify("Withdrawal exceeds available wallet balance.");
+      return false;
+    }
+    const refId = `UTR${Math.floor(52020000000 + Math.random() * 89999999)}`;
+    setWalletBalance((b) => b - clean);
+    setWalletTransactions((prev) => [
+      {
+        id: `TXN-${Math.floor(9100 + Math.random() * 890)}`,
+        type: "WITHDRAW",
+        title: "Bank / UPI Withdrawal",
+        subtitle: `Sent to ${destinationLabel}`,
+        amount: -clean,
+        refId,
+        timestamp: "Just now",
+      },
+      ...prev,
+    ]);
+    notify(`Transferred ₹${clean} to ${destinationLabel} (${refId}).`, "Withdrawal Initiated");
+    return true;
+  };
+
+  const updateBankAccount = (updates: Partial<BankAccountInfo>) => {
+    setBankAccount((prev) => ({ ...prev, ...updates }));
+    notify("Account & bank payout details updated.", "Account Saved");
   };
 
   const applyPromoCode = (code: string) => {
@@ -267,6 +334,7 @@ export function ParkVoltProvider({ children }: { children: React.ReactNode }) {
     setDraftDate(date);
     setDraftStartHour(startHour);
     setDraftHours(hours);
+    setCheckoutPending(true);
     markFeature("timeSlotBooking");
     setMobileScreen("driver-payment");
   };
@@ -320,6 +388,18 @@ export function ParkVoltProvider({ children }: { children: React.ReactNode }) {
 
     if (selectedPaymentId === "pm-wallet") {
       setWalletBalance((b) => Math.max(0, b - baseAmount));
+      setWalletTransactions((prev) => [
+        {
+          id: `TXN-${Math.floor(9100 + Math.random() * 890)}`,
+          type: "PARKING_DEBIT",
+          title: spot.title,
+          subtitle: `Booking ${newBooking.id} • ${newBooking.startTime} – ${newBooking.endTime}`,
+          amount: -baseAmount,
+          refId: newBooking.razorpayPaymentId,
+          timestamp: "Just now",
+        },
+        ...prev,
+      ]);
     }
 
     setBookings((prev) => [
@@ -352,6 +432,7 @@ export function ParkVoltProvider({ children }: { children: React.ReactNode }) {
     );
 
     markFeature("razorpaySplit");
+    setCheckoutPending(false);
     setPromoApplied(false);
     setMobileScreen("driver-checkin");
     notify(
@@ -861,6 +942,9 @@ export function ParkVoltProvider({ children }: { children: React.ReactNode }) {
     setPayouts(INITIAL_PAYOUTS);
     setTestedFeatures(INITIAL_TESTED_FEATURES);
     setWalletBalance(4250);
+    setWalletTransactions(INITIAL_WALLET_TRANSACTIONS);
+    setBankAccount(INITIAL_BANK_ACCOUNT);
+    setCheckoutPending(false);
     setPromoApplied(false);
     setVendorAvailableBalance(2637);
     setCommissionPct(15);
@@ -884,7 +968,13 @@ export function ParkVoltProvider({ children }: { children: React.ReactNode }) {
         userRole,
         setUserRole,
         walletBalance,
+        walletTransactions,
+        bankAccount,
+        updateBankAccount,
         topUpWallet,
+        withdrawFromWallet,
+        checkoutPending,
+        setCheckoutPending,
         promoApplied,
         applyPromoCode,
         clearPromoCode,

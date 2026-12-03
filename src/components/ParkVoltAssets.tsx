@@ -22,10 +22,12 @@ export function getVehiclePhoto(type: VehicleType): string {
 export function getSpotPhoto(variant: ParkingSpot["photoVariant"]): string {
   switch (variant) {
     case "basement":
-    case "evbay":
       return "/images/basement-parking-bay.jpg";
-    case "driveway":
+    case "evbay":
+      return "/images/urban-garage-lounge.jpg";
     case "rooftop":
+      return "/images/church-street-bay.jpg";
+    case "driveway":
       return "/images/villa-driveway-bay.jpg";
     case "bay":
     default:
