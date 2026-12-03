@@ -63,7 +63,7 @@ export function ShellHeader({
 
   return (
     <>
-      <header className="sticky top-0 z-40 border-b border-[#E5E4E0] bg-[#FFFFFF]">
+      <header className="sticky top-0 z-40 border-b border-[#E8E1D5] bg-[#FFFFFF]">
         <div className="max-w-[1360px] mx-auto px-3 sm:px-6 h-14 lg:h-16 flex items-center justify-between gap-1.5 sm:gap-3">
           {/* Brand */}
           <button
@@ -77,17 +77,17 @@ export function ShellHeader({
           >
             <ParkVoltLogo size={30} variant="onyx" />
             <div className="min-w-0">
-              <span className="text-[14px] sm:text-[15px] font-semibold text-[#18181B] tracking-tight block leading-none">
+              <span className="text-[14px] sm:text-[15px] font-semibold text-[#222120] tracking-tight block leading-none">
                 ParkVolt
               </span>
-              <span className="hidden sm:block text-[11px] text-[#71717A] mt-0.5">
+              <span className="hidden sm:block text-[11px] text-[#7A7267] mt-0.5">
                 India Hourly Parking
               </span>
             </div>
           </button>
 
           {/* Primary Desktop Navigation */}
-          <nav className="hidden lg:flex items-center gap-1 rounded-xl bg-[#F2F1EF] p-1 border border-[#E5E4E0]">
+          <nav className="hidden lg:flex items-center gap-1 rounded-xl bg-[#F0EBE1] p-1 border border-[#E8E1D5]">
             <button
               type="button"
               onClick={() => {
@@ -97,8 +97,8 @@ export function ShellHeader({
               }}
               className={`px-3.5 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap inline-flex items-center gap-1.5 cursor-pointer ${
                 isDriverActive
-                  ? "bg-[#18181B] text-[#FFFFFF]"
-                  : "text-[#52525B] hover:text-[#18181B]"
+                  ? "bg-[#222120] text-[#FFFFFF]"
+                  : "text-[#5C554C] hover:text-[#222120]"
               }`}
             >
               <CarFront className="w-3.5 h-3.5" strokeWidth={1.75} />
@@ -114,8 +114,8 @@ export function ShellHeader({
               }}
               className={`px-3.5 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap inline-flex items-center gap-1.5 cursor-pointer ${
                 isVendorActive
-                  ? "bg-[#18181B] text-[#FFFFFF]"
-                  : "text-[#52525B] hover:text-[#18181B]"
+                  ? "bg-[#222120] text-[#FFFFFF]"
+                  : "text-[#5C554C] hover:text-[#222120]"
               }`}
             >
               <Store className="w-3.5 h-3.5" strokeWidth={1.75} />
@@ -130,12 +130,12 @@ export function ShellHeader({
               }}
               className={`px-3.5 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap inline-flex items-center gap-1.5 cursor-pointer ${
                 isAiActive
-                  ? "bg-[#18181B] text-[#FFFFFF]"
-                  : "text-[#52525B] hover:text-[#18181B]"
+                  ? "bg-[#222120] text-[#FFFFFF]"
+                  : "text-[#5C554C] hover:text-[#222120]"
               }`}
             >
               <MessageSquareText className="w-3.5 h-3.5" strokeWidth={1.75} />
-              <span>AI Support</span>
+              <span>Help Chat</span>
             </button>
 
             <button
@@ -143,8 +143,8 @@ export function ShellHeader({
               onClick={() => setViewMode("admin")}
               className={`px-3.5 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap inline-flex items-center gap-1.5 cursor-pointer ${
                 isAdminActive
-                  ? "bg-[#18181B] text-[#FFFFFF]"
-                  : "text-[#52525B] hover:text-[#18181B]"
+                  ? "bg-[#222120] text-[#FFFFFF]"
+                  : "text-[#5C554C] hover:text-[#222120]"
               }`}
             >
               <Monitor className="w-3.5 h-3.5" strokeWidth={1.75} />
@@ -161,11 +161,11 @@ export function ShellHeader({
                 setNotifOpen((o) => !o);
                 markAllNotificationsRead();
               }}
-              className="relative h-8 w-8 sm:h-9 sm:w-9 rounded-xl bg-[#FFFFFF] border border-[#E5E4E0] flex items-center justify-center text-[#52525B] active:scale-95 cursor-pointer"
+              className="relative h-8 w-8 sm:h-9 sm:w-9 rounded-xl bg-[#FFFFFF] border border-[#E8E1D5] flex items-center justify-center text-[#5C554C] active:scale-95 cursor-pointer"
             >
               <Bell className="w-3.5 h-3.5 sm:w-4 sm:h-4" strokeWidth={1.75} />
               {unreadCount > 0 && (
-                <span className="absolute -top-1 -right-1 h-4 min-w-4 px-1 rounded-full bg-[#D97706] text-[#FFFFFF] text-[9px] font-semibold flex items-center justify-center tabular-nums">
+                <span className="absolute -top-1 -right-1 h-4 min-w-4 px-1 rounded-full bg-[#D45B29] text-[#FFFFFF] text-[9px] font-semibold flex items-center justify-center tabular-nums">
                   {unreadCount}
                 </span>
               )}
@@ -174,9 +174,9 @@ export function ShellHeader({
               type="button"
               onClick={onOpenFeatures}
               aria-label="Open feature guide"
-              className="h-8 sm:h-9 px-2 sm:px-2.5 rounded-xl bg-[#F6F5F1] border border-[#E5E4DF] text-[11px] font-semibold text-[#171717] whitespace-nowrap cursor-pointer tabular-nums inline-flex items-center gap-1 active:scale-95"
+              className="h-8 sm:h-9 px-2 sm:px-2.5 rounded-xl bg-[#F0EBE1] border border-[#E8E1D5] text-[11px] font-semibold text-[#222120] whitespace-nowrap cursor-pointer tabular-nums inline-flex items-center gap-1 active:scale-95"
             >
-              <CheckSquare className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#C2410C]" strokeWidth={1.75} />
+              <CheckSquare className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#D45B29]" strokeWidth={1.75} />
               <span>{testedCount}/8</span>
             </button>
             <button
@@ -194,21 +194,21 @@ export function ShellHeader({
                   );
                 }
               }}
-              className="h-8 sm:h-9 px-2 sm:px-2.5 rounded-xl bg-[#F2F1EF] border border-[#E5E4E0] text-[11px] font-semibold text-[#18181B] whitespace-nowrap cursor-pointer inline-flex items-center gap-1 active:scale-95"
+              className="h-8 sm:h-9 px-2 sm:px-2.5 rounded-xl bg-[#F0EBE1] border border-[#E8E1D5] text-[11px] font-semibold text-[#222120] whitespace-nowrap cursor-pointer inline-flex items-center gap-1 active:scale-95"
             >
               {viewMode === "admin" ? (
                 <>
-                  <CarFront className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#D97706]" strokeWidth={1.75} />
+                  <CarFront className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#D45B29]" strokeWidth={1.75} />
                   <span>App</span>
                 </>
               ) : userRole === "driver" ? (
                 <>
-                  <Store className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#D97706]" strokeWidth={1.75} />
+                  <Store className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#D45B29]" strokeWidth={1.75} />
                   <span>Host</span>
                 </>
               ) : (
                 <>
-                  <CarFront className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#D97706]" strokeWidth={1.75} />
+                  <CarFront className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#D45B29]" strokeWidth={1.75} />
                   <span>Driver</span>
                 </>
               )}
@@ -218,8 +218,8 @@ export function ShellHeader({
               onClick={() => setViewMode(viewMode === "admin" ? "mobile" : "admin")}
               className={`h-8 sm:h-9 px-2 sm:px-2.5 rounded-xl text-[11px] font-semibold border whitespace-nowrap cursor-pointer inline-flex items-center gap-1 active:scale-95 ${
                 viewMode === "admin"
-                  ? "bg-[#18181B] text-[#FFFFFF] border-[#18181B]"
-                  : "bg-[#FFFFFF] text-[#52525B] border-[#E5E4E0]"
+                  ? "bg-[#222120] text-[#FFFFFF] border-[#222120]"
+                  : "bg-[#FFFFFF] text-[#5C554C] border-[#E8E1D5]"
               }`}
             >
               <Monitor className="w-3 h-3 sm:w-3.5 sm:h-3.5" strokeWidth={1.75} />

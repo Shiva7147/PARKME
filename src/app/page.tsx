@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { ParkVoltProvider, useParkVolt } from "@/lib/store";
 import { LaunchExperience } from "@/components/LaunchExperience";
+import { FloatingHelpBot } from "@/components/FloatingHelpBot";
 import { MobileBottomTabBar, ShellHeader } from "@/components/ShellHeader";
 import { OnboardingTourModal } from "@/components/mobile/OnboardingScreens";
 import { FeatureCheckModal } from "@/components/FeatureCheckModal";
@@ -101,6 +102,7 @@ function AppShell() {
       </main>
 
       <MobileBottomTabBar />
+      <FloatingHelpBot />
       <OnboardingTourModal open={tourOpen} onClose={() => setTourOpen(false)} />
       <FeatureCheckModal
         open={featuresOpen}

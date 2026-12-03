@@ -369,29 +369,30 @@ export function DriverMapScreen() {
     spots.find((s) => s.id === selectedSpotId) ?? activeList[0];
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 pv-enter">
+      {/* Clean Header + Filters */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
           <button
             type="button"
             onClick={() => setMobileScreen("driver-home")}
-            className="h-9 w-9 rounded-xl bg-[#FFFFFF] border border-[#E5E4E0] flex items-center justify-center cursor-pointer hover:bg-[#F2F1EF]"
+            className="h-9 w-9 rounded-xl bg-[#FFFFFF] border border-[#E8E1D5] flex items-center justify-center cursor-pointer hover:border-[#222120]"
           >
-            <ChevronLeft className="w-4 h-4" />
+            <ChevronLeft className="w-4 h-4 text-[#222120]" />
           </button>
           <div>
-            <h1 className="text-lg font-semibold text-[#18181B]">
+            <h1 className="text-lg font-semibold text-[#222120]">
               Find Parking Near You
             </h1>
-            <p className="text-[11px] text-[#71717A]">
-              Live hourly slot availability synced with verified hosts
+            <p className="text-[11px] text-[#7A7267]">
+              Tap any pin or hub card below to slide your hourly booking
             </p>
           </div>
         </div>
 
         <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar w-full lg:w-auto pb-0.5">
           {[
-            { id: "all" as const, label: "All Bays", icon: MapPin },
+            { id: "all" as const, label: "All Hubs", icon: MapPin },
             { id: "ev" as const, label: "EV Ready", icon: Zap },
             { id: "under60" as const, label: "Under ₹60/hr", icon: IndianRupee },
           ].map((f) => {
@@ -404,12 +405,12 @@ export function DriverMapScreen() {
                 onClick={() => setFilter(f.id)}
                 className={`h-9 px-3.5 rounded-xl text-xs font-medium border whitespace-nowrap inline-flex items-center gap-1.5 shrink-0 active:scale-95 cursor-pointer ${
                   active
-                    ? "bg-[#18181B] text-[#FFFFFF] border-[#18181B]"
-                    : "bg-[#FFFFFF] text-[#52525B] border-[#E5E4E0] hover:text-[#18181B]"
+                    ? "bg-[#222120] text-[#FFFFFF] border-[#222120]"
+                    : "bg-[#FFFFFF] text-[#5C554C] border-[#E8E1D5] hover:text-[#222120]"
                 }`}
               >
                 <Icon
-                  className={`w-3.5 h-3.5 ${active ? "text-[#D97706]" : "text-[#71717A]"}`}
+                  className={`w-3.5 h-3.5 ${active ? "text-[#E9A13B]" : "text-[#7A7267]"}`}
                   strokeWidth={1.75}
                 />
                 <span>{f.label}</span>
@@ -421,53 +422,28 @@ export function DriverMapScreen() {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-5 items-start">
         <div className="lg:col-span-7 space-y-3">
-          <div className="flex items-center gap-2 rounded-xl bg-[#FFFFFF] border border-[#E5E4E0] px-3.5 py-2.5">
-            <Search className="w-4 h-4 text-[#71717A] shrink-0" strokeWidth={1.75} />
+          <div className="flex items-center gap-2 rounded-xl bg-[#FFFFFF] border border-[#E8E1D5] px-3.5 py-2.5">
+            <Search className="w-4 h-4 text-[#7A7267] shrink-0" strokeWidth={1.75} />
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search Indiranagar, Koramangala, MG Road..."
-              className="w-full bg-transparent text-base sm:text-xs text-[#18181B] placeholder:text-[#71717A] focus:outline-none"
+              placeholder="Search Indiranagar, Koramangala, Church St..."
+              className="w-full bg-transparent text-base sm:text-xs text-[#222120] placeholder:text-[#7A7267] focus:outline-none"
             />
-          </div>
-
-          <div className="rounded-2xl bg-[#FFFFFF] border border-[#E5E4E0] p-2.5 sm:p-3.5 grid grid-cols-2 gap-2.5 sm:gap-3">
-            <div className="flex items-center gap-2 min-w-0">
-              <span className="h-6 w-6 rounded-full bg-[#18181B] text-[#FFFFFF] flex items-center justify-center shrink-0">
-                <LocateFixed className="w-3.5 h-3.5" strokeWidth={1.75} />
-              </span>
-              <div className="min-w-0">
-                <p className="text-[10px] text-[#71717A]">From</p>
-                <p className="text-[11px] sm:text-xs font-medium text-[#18181B] truncate">
-                  Koramangala
-                </p>
-              </div>
-            </div>
-            <div className="flex items-center gap-2 min-w-0">
-              <span className="h-6 w-6 rounded-full bg-[#D97706] text-[#FFFFFF] flex items-center justify-center shrink-0">
-                <MapPin className="w-3.5 h-3.5" strokeWidth={1.75} />
-              </span>
-              <div className="min-w-0">
-                <p className="text-[10px] text-[#71717A]">Selected Bay</p>
-                <p className="text-[11px] sm:text-xs font-medium text-[#18181B] truncate">
-                  {selectedSpot.area}
-                </p>
-              </div>
-            </div>
           </div>
 
           <WarmMap
             spots={activeList}
             selectedSpotId={selectedSpotId}
             onSelectSpot={setSelectedSpotId}
-            heightClass="h-[250px] sm:h-[280px] lg:h-[360px]"
+            heightClass="h-[250px] sm:h-[290px] lg:h-[380px]"
           />
 
-          {/* Selected Pin Quick-Book Bar (always visible right under map) */}
-          <div className="rounded-2xl bg-[#18181B] text-[#FFFFFF] p-3.5 flex items-center justify-between gap-3">
+          {/* Selected Pin Quick-Book Bar */}
+          <div className="rounded-2xl bg-[#222120] text-[#FFFFFF] p-3.5 flex items-center justify-between gap-3">
             <div className="min-w-0">
-              <p className="text-[11px] text-[#F59E0B] font-semibold">
-                Selected on Map • {selectedSpot.distanceKm} km away
+              <p className="text-[11px] text-[#E9A13B] font-semibold">
+                {selectedSpot.area} • {selectedSpot.distanceKm} km away
               </p>
               <p className="text-xs font-semibold truncate mt-0.5">
                 {selectedSpot.title}
@@ -477,7 +453,7 @@ export function DriverMapScreen() {
               type="button"
               disabled={selectedSpot.status === "BLOCKED_BY_VENDOR"}
               onClick={() => setMobileScreen("driver-book")}
-              className="h-10 px-4 rounded-xl bg-[#D97706] text-[#FFFFFF] text-xs font-semibold hover:bg-[#B45309] shrink-0 cursor-pointer disabled:opacity-50 active:scale-95"
+              className="h-10 px-4 rounded-xl bg-[#D45B29] text-[#FFFFFF] text-xs font-semibold hover:bg-[#B5451B] shrink-0 cursor-pointer disabled:opacity-50 active:scale-95"
             >
               {selectedSpot.status === "BLOCKED_BY_VENDOR"
                 ? "Paused"
@@ -486,6 +462,7 @@ export function DriverMapScreen() {
           </div>
         </div>
 
+        {/* Clean Hub Cards */}
         <div className="lg:col-span-5 space-y-2.5">
           {activeList.map((spot) => {
             const isSelected = spot.id === selectedSpotId;
@@ -499,10 +476,10 @@ export function DriverMapScreen() {
                 key={spot.id}
                 className={`rounded-2xl border p-3.5 flex items-center gap-3 ${
                   isBlocked
-                    ? "bg-[#F2F1EF] border-[#E5E4E0] opacity-60"
+                    ? "bg-[#F0EBE1] border-[#E8E1D5] opacity-60"
                     : isSelected
-                    ? "bg-[#FFFFFF] border-[#D97706] ring-1 ring-[#D97706]/30"
-                    : "bg-[#FFFFFF] border-[#E5E4E0]"
+                    ? "bg-[#FFFFFF] border-[#D45B29] ring-1 ring-[#D45B29]/25"
+                    : "bg-[#FFFFFF] border-[#E8E1D5]"
                 }`}
               >
                 <button
@@ -514,21 +491,21 @@ export function DriverMapScreen() {
                   <img
                     src={getSpotPhoto(spot.photoVariant)}
                     alt={spot.title}
-                    className="w-20 h-16 rounded-xl object-cover border border-[#E5E4E0] shrink-0"
+                    className="w-20 h-16 rounded-xl object-cover border border-[#E8E1D5] shrink-0"
                   />
                   <div className="min-w-0 flex-1">
-                    <p className="text-xs font-semibold text-[#18181B] truncate">
+                    <p className="text-xs font-semibold text-[#222120] truncate">
                       {spot.title}
                     </p>
-                    <p className="text-[11px] text-[#71717A] flex items-center gap-1 truncate">
+                    <p className="text-[11px] text-[#7A7267] flex items-center gap-1 truncate mt-0.5">
                       <span>{spot.distanceKm} km • {spot.walkMins}m walk •</span>
-                      <Star className="w-3 h-3 text-[#D97706] fill-[#D97706] inline shrink-0" />
+                      <Star className="w-3 h-3 text-[#E9A13B] fill-[#E9A13B] inline shrink-0" />
                       <span>{spot.rating}</span>
                     </p>
-                    <p className="mt-1 text-xs font-semibold text-[#18181B] tabular-nums">
+                    <p className="mt-1 text-xs font-semibold text-[#222120] tabular-nums">
                       {formatINR(spot.hourlyRate)}/hr •{" "}
-                      <span className="text-[#B45309] font-medium">
-                        {freeSlots} slots free
+                      <span className="text-[#D45B29] font-medium">
+                        {freeSlots} hrs free
                       </span>
                     </p>
                   </div>
@@ -540,13 +517,13 @@ export function DriverMapScreen() {
                     setSelectedSpotId(spot.id);
                     setMobileScreen("driver-book");
                   }}
-                  className={`px-3.5 py-2 rounded-xl text-[11px] font-semibold shrink-0 ${
+                  className={`h-9 px-3.5 rounded-xl text-[11px] font-semibold shrink-0 ${
                     isBlocked
-                      ? "bg-[#E5E4E0] text-[#71717A] cursor-not-allowed"
-                      : "bg-[#18181B] text-[#FFFFFF] hover:bg-[#27272A] cursor-pointer"
+                      ? "bg-[#E8E1D5] text-[#7A7267] cursor-not-allowed"
+                      : "bg-[#222120] text-[#FFFFFF] hover:bg-[#33302E] cursor-pointer"
                   }`}
                 >
-                  {isBlocked ? "Paused" : "Book Bay"}
+                  {isBlocked ? "Paused" : "Select"}
                 </button>
               </div>
             );
@@ -586,11 +563,11 @@ export function DriverBookScreen() {
   const activePhoto = gallery[activePhotoIdx] ?? gallery[0];
 
   const bayOptions = [
-    { id: "Bay P-01", label: "Bay P-01 • Standard" },
+    { id: "Bay P-01", label: "Bay P-01" },
     ...(spot.vehicleTypes.includes("EV")
-      ? [{ id: "Bay P-02", label: "Bay P-02 • EV 7.4kW" }]
+      ? [{ id: "Bay P-02", label: "Bay P-02 • EV" }]
       : []),
-    { id: "Bay P-03", label: "Bay P-03 • Compact" },
+    { id: "Bay P-03", label: "Bay P-03" },
   ];
 
   // Validate contiguous hours are all FREE and within 06:00 AM - 11:00 PM operating window
@@ -620,22 +597,22 @@ export function DriverBookScreen() {
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start pb-24 lg:pb-0 pv-enter">
-      {/* Left 7 cols: Editorial Venue Photo Hero + Playo Timeline Slider */}
+      {/* Left 7 cols: Compact Hero Photo + Clean Playo Timeline Slider */}
       <div className="lg:col-span-7 space-y-4">
         <div className="flex items-center justify-between gap-2.5">
           <div className="flex items-center gap-2.5 min-w-0">
             <button
               type="button"
               onClick={() => setMobileScreen("driver-map")}
-              className="h-9 w-9 rounded-xl bg-[#FFFFFF] border border-[#E5E4DF] flex items-center justify-center cursor-pointer shrink-0 active:scale-95"
+              className="h-9 w-9 rounded-xl bg-[#FFFFFF] border border-[#E8E1D5] flex items-center justify-center cursor-pointer shrink-0 active:scale-95"
             >
-              <ChevronLeft className="w-4 h-4" />
+              <ChevronLeft className="w-4 h-4 text-[#222120]" />
             </button>
             <div className="min-w-0">
-              <h1 className="text-base sm:text-lg font-semibold text-[#171717] truncate">
+              <h1 className="text-base sm:text-lg font-semibold text-[#222120] truncate">
                 {spot.title}
               </h1>
-              <p className="text-xs text-[#71717A] truncate">{spot.address}</p>
+              <p className="text-xs text-[#7A7267] truncate">{spot.address}</p>
             </div>
           </div>
 
@@ -643,72 +620,67 @@ export function DriverBookScreen() {
             href={`https://www.google.com/maps/dir/?api=1&destination=${spot.lat},${spot.lng}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="h-9 px-3 rounded-xl bg-[#FFFFFF] border border-[#E5E4DF] text-[11px] font-semibold text-[#171717] inline-flex items-center gap-1.5 shrink-0 hover:border-[#171717]"
+            className="h-9 px-3 rounded-xl bg-[#FFFFFF] border border-[#E8E1D5] text-[11px] font-semibold text-[#222120] inline-flex items-center gap-1.5 shrink-0 hover:border-[#222120]"
           >
-            <Navigation className="w-3.5 h-3.5 text-[#C2410C]" />
+            <Navigation className="w-3.5 h-3.5 text-[#D45B29]" />
             <span className="hidden sm:inline">Directions</span>
-            <ExternalLink className="w-3 h-3 text-[#71717A]" />
+            <ExternalLink className="w-3 h-3 text-[#7A7267]" />
           </a>
         </div>
 
-        {/* Editorial Venue Photo Card */}
-        <div className="rounded-2xl bg-[#FFFFFF] border border-[#E5E4DF] p-3.5 space-y-3">
-          <div className="relative rounded-xl overflow-hidden border border-[#E5E4DF]">
-            <img
-              src={activePhoto}
-              alt={spot.title}
-              className="w-full h-52 sm:h-64 object-cover"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#171717]/75 via-[#171717]/15 to-transparent flex flex-col justify-end p-4 text-[#FFFFFF]">
-              <div className="flex items-center justify-between gap-2">
-                <span className="px-2.5 py-1 rounded-full bg-[#FFFFFF]/20 backdrop-blur-xs text-[11px] font-semibold inline-flex items-center gap-1">
-                  <Star className="w-3 h-3 text-[#F59E0B] fill-[#F59E0B]" />
-                  <span>{spot.rating} • Verified Host</span>
+        {/* Clean Single Hero Photo with Subtle Photo Dots */}
+        <div className="relative rounded-2xl overflow-hidden border border-[#E8E1D5] bg-[#FFFFFF]">
+          <img
+            src={activePhoto}
+            alt={spot.title}
+            className="w-full h-44 sm:h-56 object-cover"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#222120]/80 via-[#222120]/15 to-transparent flex flex-col justify-end p-4 text-[#FFFFFF]">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <span className="px-2.5 py-1 rounded-full bg-[#222120]/70 text-[11px] font-semibold inline-flex items-center gap-1">
+                  <Star className="w-3 h-3 text-[#E9A13B] fill-[#E9A13B]" />
+                  <span>{spot.rating}</span>
                 </span>
-                <span className="px-2.5 py-1 rounded-full bg-[#C2410C] text-[11px] font-semibold tabular-nums">
-                  {formatINR(spot.hourlyRate)}/hr
-                </span>
+                {gallery.length > 1 && (
+                  <div className="flex items-center gap-1 bg-[#222120]/60 px-2 py-1 rounded-full">
+                    {gallery.map((_, idx) => (
+                      <button
+                        key={idx}
+                        type="button"
+                        aria-label={`Photo ${idx + 1}`}
+                        onClick={() => setActivePhotoIdx(idx)}
+                        className={`h-1.5 rounded-full cursor-pointer ${
+                          activePhotoIdx === idx
+                            ? "w-4 bg-[#E9A13B]"
+                            : "w-1.5 bg-[#FFFFFF]/60"
+                        }`}
+                      />
+                    ))}
+                  </div>
+                )}
               </div>
+              <span className="px-3 py-1 rounded-full bg-[#D45B29] text-[11px] font-semibold tabular-nums">
+                {formatINR(spot.hourlyRate)}/hr
+              </span>
             </div>
-          </div>
-
-          <div className="grid grid-cols-3 gap-2.5">
-            {gallery.map((img, idx) => (
-              <button
-                key={`${img}-${idx}`}
-                type="button"
-                onClick={() => setActivePhotoIdx(idx)}
-                className={`rounded-xl overflow-hidden border-2 cursor-pointer ${
-                  activePhotoIdx === idx
-                    ? "border-[#C2410C]"
-                    : "border-transparent opacity-75 hover:opacity-100"
-                }`}
-              >
-                <img
-                  src={img}
-                  alt={`${spot.title} view ${idx + 1}`}
-                  className="w-full h-16 object-cover"
-                />
-              </button>
-            ))}
           </div>
         </div>
 
-        {/* Playo-Inspired Time-Slot Timeline & Slider Card */}
-        <div className="rounded-2xl bg-[#FFFFFF] border border-[#E5E4DF] p-4 sm:p-5 space-y-4">
-          {/* Date Strip + Bay Selector */}
+        {/* Clean Playo-Inspired Time-Slot Slider Card */}
+        <div className="rounded-2xl bg-[#FFFFFF] border border-[#E8E1D5] p-4 sm:p-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="text-sm font-semibold text-[#171717] flex items-center gap-1.5">
-                <SlidersHorizontal className="w-4 h-4 text-[#C2410C]" />
-                <span>Slide to Select Time Window</span>
+              <h2 className="text-sm font-semibold text-[#222120] flex items-center gap-1.5">
+                <SlidersHorizontal className="w-4 h-4 text-[#D45B29]" />
+                <span>Slide Your Time Slot</span>
               </h2>
-              <p className="text-[11px] text-[#71717A] mt-0.5 tabular-nums">
-                {freeCount} open hours on {dateTab} • {spot.schedule}
+              <p className="text-[11px] text-[#7A7267] mt-0.5 tabular-nums">
+                {freeCount} hrs open on {dateTab} • 06 AM – 11 PM
               </p>
             </div>
 
-            <div className="inline-flex rounded-xl bg-[#EFEDE7] p-1 border border-[#E5E4DF]">
+            <div className="inline-flex rounded-xl bg-[#F0EBE1] p-1 border border-[#E8E1D5]">
               {(["Today", "Tomorrow"] as const).map((d) => (
                 <button
                   key={d}
@@ -723,8 +695,8 @@ export function DriverBookScreen() {
                   }}
                   className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${
                     dateTab === d
-                      ? "bg-[#171717] text-[#FFFFFF]"
-                      : "text-[#52525B]"
+                      ? "bg-[#222120] text-[#FFFFFF]"
+                      : "text-[#5C554C]"
                   }`}
                 >
                   {d}
@@ -733,8 +705,8 @@ export function DriverBookScreen() {
             </div>
           </div>
 
-          {/* Bay Picker Chips (Playo Court Switcher style) */}
-          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+          {/* 3 Concise Bay Chips (never clip off mobile) */}
+          <div className="grid grid-cols-3 gap-2">
             {bayOptions.map((bay) => {
               const active = selectedBayId === bay.id;
               return (
@@ -742,10 +714,10 @@ export function DriverBookScreen() {
                   key={bay.id}
                   type="button"
                   onClick={() => setSelectedBayId(bay.id)}
-                  className={`h-8 px-3 rounded-xl text-[11px] font-semibold border whitespace-nowrap cursor-pointer shrink-0 ${
+                  className={`h-9 px-2 rounded-xl text-[11px] font-semibold border truncate cursor-pointer ${
                     active
-                      ? "bg-[#171717] text-[#FFFFFF] border-[#171717]"
-                      : "bg-[#F6F5F1] text-[#52525B] border-[#E5E4DF] hover:text-[#171717]"
+                      ? "bg-[#222120] text-[#FFFFFF] border-[#222120]"
+                      : "bg-[#FBF9F5] text-[#5C554C] border-[#E8E1D5] hover:text-[#222120]"
                   }`}
                 >
                   {bay.label}
@@ -754,47 +726,40 @@ export function DriverBookScreen() {
             })}
           </div>
 
-          {/* Live Window Readout Banner */}
-          <div className="rounded-2xl bg-[#171717] text-[#FFFFFF] p-4 flex flex-wrap items-center justify-between gap-3">
+          {/* Compact High-Contrast Readout Bar */}
+          <div className="rounded-xl bg-[#222120] text-[#FFFFFF] px-4 py-3 flex items-center justify-between gap-2">
             <div>
-              <p className="text-[11px] text-[#A1A1AA]">
-                Selected Time Slot • {selectedBayId}
+              <p className="text-[10px] text-[#D6CBB9]">
+                {selectedBayId} • {hours} {hours === 1 ? "hr" : "hrs"}
               </p>
-              <p className="mt-0.5 text-lg sm:text-xl font-semibold tabular-nums">
+              <p className="text-base sm:text-lg font-semibold tabular-nums">
                 {formatHourLabel(startHour)} → {formatHourLabel(startHour + hours)}
               </p>
             </div>
-            <div className="text-right">
-              <p className="text-[11px] text-[#F59E0B] font-semibold tabular-nums">
-                {hours} {hours === 1 ? "Hour" : "Hours"} × {formatINR(spot.hourlyRate)}/hr
-              </p>
-              <p className="mt-0.5 text-xl font-semibold tabular-nums">
-                {formatINR(totalCost)}
-              </p>
-            </div>
+            <p className="text-lg sm:text-xl font-semibold text-[#E9A13B] tabular-nums shrink-0">
+              {formatINR(totalCost)}
+            </p>
           </div>
 
-          {/* Continuous 17-Hour Visual Timeline Ruler (Tap any block to snap!) */}
-          <div className="space-y-2">
-            <div className="flex items-center justify-between text-[11px] text-[#71717A]">
-              <span>Timeline (06 AM – 11 PM)</span>
+          {/* Roomy Horizontally-Scrollable Playo Hour Timeline */}
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between text-[11px] text-[#7A7267]">
+              <span>Tap hour to jump</span>
               <div className="flex items-center gap-3">
                 <span className="inline-flex items-center gap-1">
-                  <span className="h-2 w-2 rounded-xs bg-[#C2410C]" /> Selected
+                  <span className="h-2 w-2 rounded-xs bg-[#D45B29]" /> Yours
                 </span>
                 <span className="inline-flex items-center gap-1">
-                  <span className="h-2 w-2 rounded-xs bg-[#D4D2CC]" /> Booked
-                </span>
-                <span className="inline-flex items-center gap-1">
-                  <span className="h-2 w-2 rounded-xs border border-[#D4D2CC] bg-[#FFFFFF]" /> Open
+                  <span className="h-2 w-2 rounded-xs bg-[#E8E1D5]" /> Full
                 </span>
               </div>
             </div>
 
-            <div className="grid grid-cols-[repeat(17,minmax(0,1fr))] gap-1 p-1.5 rounded-xl bg-[#F6F5F1] border border-[#E5E4DF]">
+            <div className="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
               {slots.map((sl) => {
                 const inRange = selectedRange.includes(sl.hour);
                 const unavailable = sl.status !== "FREE";
+                const shortHr = sl.hour === 12 ? "12p" : sl.hour > 12 ? `${sl.hour - 12}p` : `${sl.hour}a`;
                 return (
                   <button
                     key={sl.hour}
@@ -802,31 +767,29 @@ export function DriverBookScreen() {
                     disabled={unavailable}
                     title={`${sl.label} – ${sl.endLabel} (${sl.status})`}
                     onClick={() => setStartHour(sl.hour)}
-                    className={`h-8 rounded-md text-[9px] font-semibold tabular-nums flex items-center justify-center transition-colors ${
+                    className={`min-w-[44px] h-10 rounded-xl text-[11px] font-semibold tabular-nums flex items-center justify-center shrink-0 transition-colors ${
                       inRange && unavailable
                         ? "bg-[#B91C1C] text-[#FFFFFF] cursor-not-allowed"
                         : inRange
-                        ? "bg-[#C2410C] text-[#FFFFFF] cursor-pointer"
+                        ? "bg-[#D45B29] text-[#FFFFFF] cursor-pointer"
                         : unavailable
-                        ? "bg-[#D4D2CC] text-[#71717A] cursor-not-allowed"
-                        : "bg-[#FFFFFF] border border-[#E5E4DF] text-[#52525B] hover:border-[#171717] cursor-pointer"
+                        ? "bg-[#F0EBE1] text-[#7A7267]/60 line-through cursor-not-allowed"
+                        : "bg-[#FBF9F5] border border-[#E8E1D5] text-[#222120] hover:border-[#D45B29] cursor-pointer"
                     }`}
                   >
-                    {sl.hour > 12 ? sl.hour - 12 : sl.hour}
+                    {shortHr}
                   </button>
                 );
               })}
             </div>
           </div>
 
-          {/* Dual Playo Range Sliders (Start Hour + Duration) */}
-          <div className="rounded-xl bg-[#F6F5F1] border border-[#E5E4DF] p-3.5 space-y-3.5">
-            <div className="space-y-1.5">
+          {/* Dual Playo Range Sliders */}
+          <div className="rounded-xl bg-[#FBF9F5] border border-[#E8E1D5] p-3.5 space-y-3">
+            <div className="space-y-1">
               <div className="flex items-center justify-between text-xs">
-                <span className="font-medium text-[#52525B]">
-                  Start Time Slider
-                </span>
-                <span className="font-semibold text-[#171717] tabular-nums">
+                <span className="font-medium text-[#5C554C]">Start Time</span>
+                <span className="font-semibold text-[#222120] tabular-nums">
                   {formatHourLabel(startHour)}
                 </span>
               </div>
@@ -838,24 +801,15 @@ export function DriverBookScreen() {
                 step={1}
                 value={startHour}
                 onChange={(e) => setStartHour(Number(e.target.value))}
-                className="w-full accent-[#C2410C] cursor-pointer h-2"
+                className="w-full accent-[#D45B29] cursor-pointer h-2"
               />
-              <div className="flex justify-between text-[10px] text-[#71717A] tabular-nums">
-                <span>06 AM</span>
-                <span>10 AM</span>
-                <span>02 PM</span>
-                <span>06 PM</span>
-                <span>10 PM</span>
-              </div>
             </div>
 
-            <div className="pt-2 border-t border-[#E5E4DF] space-y-2">
+            <div className="pt-2 border-t border-[#E8E1D5] space-y-2">
               <div className="flex items-center justify-between text-xs">
-                <span className="font-medium text-[#52525B]">
-                  Duration Slider
-                </span>
-                <span className="font-semibold text-[#C2410C] tabular-nums">
-                  {hours} {hours === 1 ? "Hour" : "Hours"} ({hours * 60} mins)
+                <span className="font-medium text-[#5C554C]">Duration</span>
+                <span className="font-semibold text-[#D45B29] tabular-nums">
+                  {hours} {hours === 1 ? "Hour" : "Hours"}
                 </span>
               </div>
               <input
@@ -866,18 +820,18 @@ export function DriverBookScreen() {
                 step={1}
                 value={hours}
                 onChange={(e) => setHours(Number(e.target.value))}
-                className="w-full accent-[#C2410C] cursor-pointer h-2"
+                className="w-full accent-[#D45B29] cursor-pointer h-2"
               />
-              <div className="flex flex-wrap gap-1.5 pt-1">
+              <div className="flex gap-1.5">
                 {[1, 2, 3, 4, 6].map((h) => (
                   <button
                     key={h}
                     type="button"
                     onClick={() => setHours(h)}
-                    className={`px-3 py-1 rounded-lg text-[11px] font-semibold border cursor-pointer tabular-nums ${
+                    className={`flex-1 py-1.5 rounded-lg text-[11px] font-semibold border cursor-pointer tabular-nums ${
                       hours === h
-                        ? "bg-[#171717] text-[#FFFFFF] border-[#171717]"
-                        : "bg-[#FFFFFF] text-[#52525B] border-[#E5E4DF]"
+                        ? "bg-[#222120] text-[#FFFFFF] border-[#222120]"
+                        : "bg-[#FFFFFF] text-[#5C554C] border-[#E8E1D5]"
                     }`}
                   >
                     {h}h
@@ -898,56 +852,50 @@ export function DriverBookScreen() {
 
       {/* Right 5 cols: Playo Price Breakdown & Checkout Summary + Reviews */}
       <div className="lg:col-span-5 space-y-4">
-        <div className="rounded-2xl bg-[#FFFFFF] border border-[#E5E4DF] p-5 space-y-4">
+        <div className="rounded-2xl bg-[#FFFFFF] border border-[#E8E1D5] p-5 space-y-4">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-[#52525B]">
-              Booking &amp; Price Breakdown
+            <span className="text-xs font-semibold text-[#5C554C]">
+              Booking Summary
             </span>
-            <span className="text-base font-semibold text-[#C2410C] tabular-nums">
+            <span className="text-base font-semibold text-[#D45B29] tabular-nums">
               {formatINR(spot.hourlyRate)}/hr
             </span>
           </div>
 
-          <div className="rounded-xl bg-[#F6F5F1] border border-[#E5E4DF] p-3.5 space-y-2.5 text-xs">
+          <div className="rounded-xl bg-[#FBF9F5] border border-[#E8E1D5] p-3.5 space-y-2 text-xs">
             <div className="flex justify-between">
-              <span className="text-[#52525B]">Time Window</span>
-              <span className="font-semibold text-[#171717] tabular-nums">
+              <span className="text-[#5C554C]">Time Window</span>
+              <span className="font-semibold text-[#222120] tabular-nums">
                 {dateTab}, {formatHourLabel(startHour)} –{" "}
                 {formatHourLabel(startHour + hours)}
               </span>
             </div>
             <div className="flex justify-between">
-              <span className="text-[#52525B]">Slot Rate ({hours} hrs)</span>
-              <span className="font-medium text-[#171717] tabular-nums">
-                {formatINR(spot.hourlyRate)} × {hours} = {formatINR(totalCost)}
-              </span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-[#52525B]">Vehicle Match</span>
+              <span className="text-[#5C554C]">Vehicle Match</span>
               <span
                 className={`font-semibold ${
-                  vehicleCompatible ? "text-[#171717]" : "text-[#B91C1C]"
+                  vehicleCompatible ? "text-[#222120]" : "text-[#B91C1C]"
                 }`}
               >
                 {vehicle.name} ({vehicleCompatible ? "Fits" : "Too large"})
               </span>
             </div>
             <div className="flex justify-between">
-              <span className="text-[#52525B]">Host Rating</span>
-              <span className="font-medium text-[#171717] inline-flex items-center gap-1">
+              <span className="text-[#5C554C]">Host</span>
+              <span className="font-medium text-[#222120] inline-flex items-center gap-1">
                 <span>{spot.vendorName} •</span>
-                <Star className="w-3 h-3 text-[#D97706] fill-[#D97706]" />
+                <Star className="w-3 h-3 text-[#E9A13B] fill-[#E9A13B]" />
                 <span>{spot.rating}</span>
               </span>
             </div>
-            <div className="pt-2 border-t border-[#E5E4DF] flex justify-between font-semibold text-sm text-[#171717]">
-              <span>Total Payable (Incl. GST)</span>
+            <div className="pt-2 border-t border-[#E8E1D5] flex justify-between font-semibold text-sm text-[#222120]">
+              <span>Total (Incl. GST)</span>
               <span className="tabular-nums">{formatINR(totalCost)}</span>
             </div>
           </div>
 
-          <div className="rounded-xl bg-[#FFEDD5]/60 border border-[#FED7AA] p-3 text-[11px] text-[#9A3412]">
-            <strong>Gate Instructions:</strong> {spot.gateInstruction}
+          <div className="rounded-xl bg-[#FDF0E8] border border-[#F5CDB9] p-3 text-[11px] text-[#B5451B]">
+            <strong>Gate Note:</strong> {spot.gateInstruction}
           </div>
 
           <button
@@ -958,40 +906,40 @@ export function DriverBookScreen() {
             }
             className={`w-full h-11 rounded-xl text-xs font-semibold ${
               isUnavailable
-                ? "bg-[#E5E4DF] text-[#71717A] cursor-not-allowed"
-                : "bg-[#C2410C] text-[#FFFFFF] hover:bg-[#9A3412] cursor-pointer"
+                ? "bg-[#E8E1D5] text-[#7A7267] cursor-not-allowed"
+                : "bg-[#D45B29] text-[#FFFFFF] hover:bg-[#B5451B] cursor-pointer"
             }`}
           >
             {conflictIssue
               ? "Slot Conflict — Adjust Slider"
               : !vehicleCompatible
-              ? "Vehicle Not Supported at Bay"
+              ? "Vehicle Not Supported"
               : `Continue to Pay • ${formatINR(totalCost)}`}
           </button>
         </div>
 
         {/* Driver Reviews */}
         {spot.reviews.length > 0 && (
-          <div className="rounded-2xl bg-[#FFFFFF] border border-[#E5E4DF] p-5 space-y-3">
-            <p className="text-xs font-semibold text-[#171717] flex items-center gap-1.5">
-              <Star className="w-3.5 h-3.5 text-[#D97706] fill-[#D97706]" />
+          <div className="rounded-2xl bg-[#FFFFFF] border border-[#E8E1D5] p-5 space-y-3">
+            <p className="text-xs font-semibold text-[#222120] flex items-center gap-1.5">
+              <Star className="w-3.5 h-3.5 text-[#E9A13B] fill-[#E9A13B]" />
               <span>Driver Reviews ({spot.reviews.length})</span>
             </p>
             {spot.reviews.map((rev) => (
               <div
                 key={rev.id}
-                className="rounded-xl bg-[#F6F5F1] border border-[#E5E4DF] p-3 text-xs space-y-1"
+                className="rounded-xl bg-[#FBF9F5] border border-[#E8E1D5] p-3 text-xs space-y-1"
               >
                 <div className="flex justify-between">
-                  <span className="font-semibold text-[#171717]">
+                  <span className="font-semibold text-[#222120]">
                     {rev.author}
                   </span>
-                  <span className="text-[11px] text-[#71717A] inline-flex items-center gap-1">
-                    <Star className="w-3 h-3 text-[#D97706] fill-[#D97706]" />
+                  <span className="text-[11px] text-[#7A7267] inline-flex items-center gap-1">
+                    <Star className="w-3 h-3 text-[#E9A13B] fill-[#E9A13B]" />
                     <span>{rev.rating} • {rev.date}</span>
                   </span>
                 </div>
-                <p className="text-[11px] text-[#52525B]">{rev.comment}</p>
+                <p className="text-[11px] text-[#5C554C]">{rev.comment}</p>
               </div>
             ))}
           </div>
@@ -999,12 +947,12 @@ export function DriverBookScreen() {
       </div>
 
       {/* Mobile Sticky Bottom Checkout Bar */}
-      <div className="lg:hidden fixed bottom-[64px] inset-x-0 z-30 border-t border-[#E5E4DF] bg-[#FFFFFF] px-3.5 py-2.5 flex items-center justify-between gap-3 shadow-sm">
+      <div className="lg:hidden fixed bottom-[64px] inset-x-0 z-30 border-t border-[#E8E1D5] bg-[#FFFFFF] px-3.5 py-2.5 flex items-center justify-between gap-3 shadow-sm">
         <div className="min-w-0">
-          <p className="text-[11px] text-[#71717A] tabular-nums truncate">
+          <p className="text-[11px] text-[#7A7267] tabular-nums truncate">
             {dateTab}, {formatHourLabel(startHour)} – {formatHourLabel(startHour + hours)}
           </p>
-          <p className="text-sm font-semibold text-[#171717] tabular-nums">
+          <p className="text-sm font-semibold text-[#222120] tabular-nums">
             {conflictIssue
               ? "Slot conflict"
               : !vehicleCompatible
@@ -1020,8 +968,8 @@ export function DriverBookScreen() {
           }
           className={`h-10 px-4 rounded-xl text-xs font-semibold shrink-0 active:scale-95 ${
             isUnavailable
-              ? "bg-[#E5E4DF] text-[#71717A] cursor-not-allowed"
-              : "bg-[#C2410C] text-[#FFFFFF] hover:bg-[#9A3412] cursor-pointer"
+              ? "bg-[#E8E1D5] text-[#7A7267] cursor-not-allowed"
+              : "bg-[#D45B29] text-[#FFFFFF] hover:bg-[#B5451B] cursor-pointer"
           }`}
         >
           {isUnavailable ? "Adjust Slot" : `Continue • ${formatINR(totalCost)}`}

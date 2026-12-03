@@ -44,12 +44,12 @@ export function ParkVoltLogo({
 }) {
   const bg =
     variant === "amber"
-      ? "#D97706"
+      ? "#D45B29"
       : variant === "onyx"
-      ? "#18181B"
+      ? "#222120"
       : "#FFFFFF";
-  const fg = variant === "light" ? "#18181B" : "#FFFFFF";
-  const accent = variant === "amber" ? "#FFFFFF" : "#D97706";
+  const fg = variant === "light" ? "#222120" : "#FFFFFF";
+  const accent = variant === "amber" ? "#FFFFFF" : "#D45B29";
 
   return (
     <svg

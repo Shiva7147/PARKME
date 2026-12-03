@@ -908,24 +908,45 @@ export function ParkVoltProvider({ children }: { children: React.ReactNode }) {
         actionTaken: "Ticket Logged in Admin",
         timestamp: nowLabel,
       };
-    } else if (lower.includes("early") || lower.includes("cancel")) {
+    } else if (lower.includes("early") || lower.includes("cancel") || lower.includes("refund policy")) {
       const refundAmt = Math.round((targetBooking?.baseAmount ?? 120) * 0.5);
       setWalletBalance((b) => b + refundAmt);
+      setWalletTransactions((prev) => [
+        {
+          id: `TXN-${Math.floor(9100 + Math.random() * 890)}`,
+          type: "REFUND_CREDIT",
+          title: "Early Exit Refund Credit",
+          subtitle: `Policy #C-101 • ${targetBooking?.id ?? "BK-8941"}`,
+          amount: refundAmt,
+          refId: `rfnd_${Math.floor(100000 + Math.random() * 899999)}`,
+          timestamp: "Just now",
+        },
+        ...prev,
+      ]);
       markFeature("aiRefund");
       aiReply = {
         id: `ai-${Date.now() + 1}`,
         sender: "ai",
-        text: `Under India Hourly Cancellation Policy #C-101, unused full hours qualify for a 50% pro-rata credit. Credited ₹${refundAmt} to your ParkVolt Wallet.`,
-        policyTag: "Policy #C-101 • Partial Credit",
+        text: `Under ParkVolt Cancellation Policy #C-101, unused full hours qualify for a 50% pro-rata refund. Credited ₹${refundAmt} instantly to your ParkVolt Wallet.`,
+        policyTag: "Policy #C-101 • Partial Refund",
         actionTaken: `Credited ₹${refundAmt}`,
+        timestamp: nowLabel,
+      };
+    } else if (lower.includes("gate") || lower.includes("pin") || lower.includes("check")) {
+      markFeature("aiRefund");
+      aiReply = {
+        id: `ai-${Date.now() + 1}`,
+        sender: "ai",
+        text: `Your active Gate PIN is #${targetBooking?.gatePin ?? "4821"} for ${targetBooking?.spotTitle ?? "your selected bay"}. You can scan the bay QR standee, use 32m GPS arrival, or tap Gate PIN on the Check-In screen to mark yourself parked automatically.`,
+        policyTag: "Gate Access • Live Sync",
         timestamp: nowLabel,
       };
     } else {
       aiReply = {
         id: `ai-${Date.now() + 1}`,
         sender: "ai",
-        text: `Checked booking ${targetBooking?.id ?? "BK-8941"} (${targetBooking?.spotTitle ?? "Indiranagar Bay"}). Razorpay ID ${targetBooking?.razorpayPaymentId ?? "pay_Q8xK29"} is verified. Try asking "Someone is parked in my spot", "Dispute overstay fine", or "I left early".`,
-        policyTag: "AI Policy Engine • Ready",
+        text: `I'm here 24/7. Booking ${targetBooking?.id ?? "BK-8945"} (${targetBooking?.spotTitle ?? "Indiranagar Bay"}) is synced. Ask about occupied bays, overstay charges, early refunds, or Gate PIN #${targetBooking?.gatePin ?? "4821"}.`,
+        policyTag: "Help Assistant • Ready",
         timestamp: nowLabel,
       };
     }
