@@ -33,14 +33,14 @@ export function FeatureCheckModal({
   const rows: FeatureRow[] = [
     {
       key: "vehicleGarage",
-      title: "1. Multi-Vehicle Garage (Sedan, Hatchback, SUV, EV, Bike)",
+      title: "1. Quick Car (3 Sizes) & Bike Switcher on Home",
       howItWorks:
-        "Drivers pick or register their Indian vehicle plate so parking bays validate size & EV compatibility.",
-      actionLabel: "Open Garage",
+        "Pick Car (Hatchback, Sedan, SUV) or Bike right on the Home screen before opening the map — bays validate size automatically.",
+      actionLabel: "Open Home",
       onJump: () => {
         setViewMode("mobile");
         setUserRole("driver");
-        setMobileScreen("driver-vehicles");
+        setMobileScreen("driver-home");
         onClose();
       },
     },

@@ -1,27 +1,27 @@
 @import "tailwindcss";
 
 :root {
-  --bg-canvas: #f6f5f1;
+  --bg-canvas: #fbf9f5;
   --bg-surface: #ffffff;
-  --bg-subtle: #efede7;
-  --bg-onyx: #171717;
-  --bg-onyx-soft: #262626;
+  --bg-subtle: #f0ebe1;
+  --bg-onyx: #222120;
+  --bg-onyx-soft: #33302e;
 
-  --text-primary: #171717;
-  --text-secondary: #52525b;
-  --text-muted: #71717a;
+  --text-primary: #222120;
+  --text-secondary: #5c554c;
+  --text-muted: #7a7267;
 
-  --accent: #c2410c;
-  --accent-deep: #9a3412;
-  --accent-warm: #d97706;
-  --accent-soft: #ffedd5;
-  --accent-border: #fed7aa;
+  --accent: #d45b29;
+  --accent-deep: #b5451b;
+  --accent-warm: #e9a13b;
+  --accent-soft: #fdf0e8;
+  --accent-border: #f5cdb9;
 
   --crimson: #b91c1c;
   --crimson-soft: #fee2e2;
 
-  --border-hairline: #e5e4df;
-  --border-strong: #d4d2cc;
+  --border-hairline: #e8e1d5;
+  --border-strong: #d6cbb9;
   --ease-craft: cubic-bezier(0.22, 1, 0.36, 1);
 }
 

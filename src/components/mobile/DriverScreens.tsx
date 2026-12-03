@@ -11,7 +11,6 @@ import {
   Check,
   ChevronLeft,
   ChevronRight,
-  Clock,
   CreditCard,
   ExternalLink,
   IndianRupee,
@@ -36,7 +35,7 @@ import {
 } from "lucide-react";
 import { useParkVolt } from "@/lib/store";
 import { formatHourLabel, INITIAL_PAYMENT_METHODS } from "@/lib/mock-data";
-import { Booking, MobileScreenId, VehicleType } from "@/lib/types";
+import { Booking, VehicleType } from "@/lib/types";
 import { formatINR } from "@/lib/utils";
 import { WarmMap } from "../WarmMap";
 import {
@@ -50,10 +49,10 @@ export function DriverSubNav() {
   const { mobileScreen, setMobileScreen, activeBooking } = useParkVolt();
 
   const items: { id: typeof mobileScreen; label: string }[] = [
-    { id: "driver-home", label: "Overview" },
-    { id: "driver-map", label: "Find & Book" },
-    { id: "driver-vehicles", label: "My Garage" },
-    { id: "driver-payment", label: "Wallet & Pay" },
+    { id: "driver-home", label: "Home" },
+    { id: "driver-map", label: "Find Parking" },
+    { id: "driver-payment", label: "Wallet" },
+    { id: "ai-support", label: "Help Chatbot" },
     ...(activeBooking
       ? [
           {
@@ -62,17 +61,17 @@ export function DriverSubNav() {
               : "driver-timer") as typeof mobileScreen,
             label:
               activeBooking.state === "RESERVED"
-                ? "QR Check-In"
-                : "Live Session",
+                ? "Check-In"
+                : "Active Pass",
           },
         ]
       : []),
-    { id: "driver-receipts", label: "Receipts & GST" },
+    { id: "driver-receipts", label: "Receipts" },
     { id: "driver-profile", label: "Account" },
   ];
 
   return (
-    <div className="hidden lg:flex items-center gap-1.5 pb-5 border-b border-[#E5E4E0] mb-6 overflow-x-auto">
+    <div className="hidden lg:flex items-center gap-1.5 pb-5 border-b border-[#E8E1D5] mb-6 overflow-x-auto">
       {items.map((it) => {
         const active =
           mobileScreen === it.id ||
@@ -82,10 +81,10 @@ export function DriverSubNav() {
             key={it.id}
             type="button"
             onClick={() => setMobileScreen(it.id)}
-            className={`px-3.5 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap cursor-pointer ${
+            className={`px-3.5 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap cursor-pointer ${
               active
-                ? "bg-[#18181B] text-[#FFFFFF]"
-                : "bg-[#FFFFFF] text-[#52525B] border border-[#E5E4E0] hover:text-[#18181B]"
+                ? "bg-[#222120] text-[#FFFFFF]"
+                : "bg-[#FFFFFF] text-[#5C554C] border border-[#E8E1D5] hover:text-[#222120]"
             }`}
           >
             {it.label}
@@ -98,278 +97,252 @@ export function DriverSubNav() {
 
 export function DriverHomeScreen() {
   const {
-    spots,
-    selectedSpotId,
-    setSelectedSpotId,
     activeBooking,
     vehicles,
     selectedVehicleId,
+    setSelectedVehicleId,
     setMobileScreen,
     walletBalance,
   } = useParkVolt();
 
-  const nearestSpot = spots.find((s) => s.id === selectedSpotId) ?? spots[0];
   const vehicle = vehicles.find((v) => v.id === selectedVehicleId) ?? vehicles[0];
+  const carVehicles = vehicles.filter((v) => v.type !== "Bike");
+  const bikeVehicle = vehicles.find((v) => v.type === "Bike") ?? vehicles[vehicles.length - 1];
+  const isBike = vehicle.type === "Bike";
 
   const bookedMins = activeBooking ? activeBooking.durationHours * 60 : 120;
   const elapsed = activeBooking ? activeBooking.elapsedMinutes : 0;
-  const pct = activeBooking
-    ? Math.min(100, Math.round((elapsed / bookedMins) * 100))
-    : 0;
   const remainingMins = Math.max(0, bookedMins - elapsed);
   const remH = Math.floor(remainingMins / 60);
   const remM = remainingMins % 60;
 
   return (
-    <div className="space-y-5 pv-enter">
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        <div className="lg:col-span-7 space-y-4">
-          <div className="rounded-2xl bg-[#FFFFFF] border border-[#E5E4DF] p-5">
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <p className="text-[11px] font-semibold text-[#C2410C]">
-                  Bengaluru • Ready to Park
-                </p>
-                <h1 className="text-xl sm:text-2xl font-semibold text-[#171717] tracking-tight mt-0.5">
-                  Reserve Your Bay
-                </h1>
-                <p className="mt-1 text-xs text-[#71717A]">
-                  {vehicle.name} •{" "}
-                  <span className="font-mono text-[#171717]">{vehicle.plate}</span>
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setMobileScreen("driver-vehicles")}
-                className="px-3 py-2 rounded-xl bg-[#F6F5F1] border border-[#E5E4DF] text-[11px] font-semibold text-[#171717] hover:border-[#171717] cursor-pointer shrink-0 active:scale-95"
-              >
-                Change Vehicle
-              </button>
-            </div>
-
-            <div className="relative mt-4 rounded-2xl bg-[#F6F5F1] border border-[#E5E4DF] overflow-hidden px-4 py-3 flex items-center justify-center">
-              <img
-                src={getVehiclePhoto(vehicle.type)}
-                alt={vehicle.name}
-                className="w-full max-w-[440px] h-[160px] sm:h-[200px] object-contain mix-blend-multiply"
+    <div className="max-w-[760px] mx-auto space-y-5 pv-enter">
+      {/* Only shown once the user actually starts a booking/session */}
+      {activeBooking && (
+        <button
+          type="button"
+          onClick={() =>
+            setMobileScreen(
+              activeBooking.state === "RESERVED"
+                ? "driver-checkin"
+                : "driver-timer"
+            )
+          }
+          className="w-full text-left rounded-2xl bg-[#222120] p-4 sm:p-5 text-[#FFFFFF] flex items-center justify-between gap-4 cursor-pointer hover:bg-[#33302E] active:scale-[0.99]"
+        >
+          <div className="min-w-0">
+            <div className="flex items-center gap-2 text-xs">
+              <span
+                className={`h-2 w-2 rounded-full ${
+                  activeBooking.state === "OVERSTAY"
+                    ? "bg-[#B91C1C]"
+                    : "bg-[#E9A13B]"
+                }`}
               />
-              {activeBooking && (
-                <button
-                  type="button"
-                  onClick={() =>
-                    setMobileScreen(
-                      activeBooking.state === "RESERVED"
-                        ? "driver-checkin"
-                        : "driver-timer"
-                    )
-                  }
-                  className="absolute top-3 right-3 px-3 py-1.5 rounded-xl bg-[#171717] text-[#FFFFFF] text-[11px] font-medium flex items-center gap-1.5 cursor-pointer"
-                >
-                  <span
-                    className={`h-2 w-2 rounded-full ${
-                      activeBooking.state === "OVERSTAY"
-                        ? "bg-[#B91C1C]"
-                        : "bg-[#D97706]"
-                    }`}
-                  />
-                  <span>
-                    {activeBooking.state === "OVERSTAY"
-                      ? "Overstay Active"
-                      : activeBooking.state === "RESERVED"
-                      ? "Tap to Check-In"
-                      : `${activeBooking.startTime}–${activeBooking.endTime}`}
-                  </span>
-                </button>
-              )}
+              <span className="font-semibold text-[#E9A13B]">
+                {activeBooking.state === "RESERVED"
+                  ? "Booked • Ready to Check In"
+                  : activeBooking.state === "OVERSTAY"
+                  ? `Overstay +${activeBooking.overstayMinutes}m`
+                  : `Parked • ${remH}h ${remM}m left`}
+              </span>
             </div>
+            <p className="mt-1 text-sm sm:text-base font-semibold truncate">
+              {activeBooking.spotTitle}
+            </p>
+            <p className="text-xs text-[#D6CBB9] font-mono">
+              {activeBooking.startTime}–{activeBooking.endTime} • Gate PIN #
+              {activeBooking.gatePin}
+            </p>
+          </div>
+          <span className="h-10 px-4 rounded-xl bg-[#D45B29] text-[#FFFFFF] text-xs font-semibold inline-flex items-center gap-1 shrink-0">
+            <span>{activeBooking.state === "RESERVED" ? "Check In" : "View Pass"}</span>
+            <ChevronRight className="w-3.5 h-3.5" />
+          </span>
+        </button>
+      )}
+
+      {/* Clean First-Time Home Header */}
+      <div className="space-y-1">
+        <p className="text-xs font-semibold text-[#D45B29]">
+          Bengaluru Hourly Parking
+        </p>
+        <h1 className="text-2xl sm:text-3xl font-semibold text-[#222120] tracking-tight">
+          Pick your ride &amp; find a spot
+        </h1>
+        <p className="text-xs sm:text-sm text-[#5C554C]">
+          Switch between Car or Bike anytime — bays match your clearance automatically.
+        </p>
+      </div>
+
+      {/* Single Clean Vehicle Toggle (3 Car Options + 1 Bike Option) */}
+      <div className="rounded-3xl bg-[#FFFFFF] border border-[#E8E1D5] p-5 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p className="text-xs font-semibold text-[#7A7267]">
+              Vehicle Type
+            </p>
+            <p className="text-base font-semibold text-[#222120] mt-0.5">
+              {vehicle.name}
+            </p>
           </div>
 
-          <div className="grid grid-cols-2 gap-3.5 sm:gap-4">
+          {/* Car | Bike Toggle */}
+          <div className="inline-flex rounded-xl bg-[#F0EBE1] p-1 border border-[#E8E1D5]">
             <button
               type="button"
-              onClick={() =>
-                setMobileScreen(
-                  activeBooking
-                    ? activeBooking.state === "RESERVED"
-                      ? "driver-checkin"
-                      : "driver-timer"
-                    : "driver-map"
-                )
-              }
-              className="text-left rounded-2xl bg-[#171717] p-4 sm:p-5 text-[#FFFFFF] flex flex-col justify-between min-h-[132px] cursor-pointer hover:bg-[#262626] active:scale-[0.99]"
+              onClick={() => {
+                if (isBike && carVehicles[1]) setSelectedVehicleId(carVehicles[1].id);
+              }}
+              className={`h-9 px-4 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer ${
+                !isBike
+                  ? "bg-[#222120] text-[#FFFFFF]"
+                  : "text-[#5C554C] hover:text-[#222120]"
+              }`}
             >
-              <div className="flex items-center gap-1.5 text-xs text-[#D4D4D8]">
-                <Clock className="w-4 h-4 text-[#D97706]" strokeWidth={1.75} />
-                <span>{activeBooking ? "Active Session" : "Live Bays"}</span>
-              </div>
-
-              <div className="mt-3">
-                <div className="relative h-8 w-full rounded-lg bg-[#262626] overflow-hidden flex items-center px-3">
-                  <div
-                    className="absolute inset-y-0 left-0 bg-[#C2410C] rounded-lg transition-all"
-                    style={{ width: `${activeBooking ? Math.max(16, pct) : 100}%` }}
-                  />
-                  <span className="relative z-10 text-xs font-semibold tabular-nums text-[#FFFFFF]">
-                    {activeBooking
-                      ? `${pct}% elapsed`
-                      : `${spots.filter((s) => s.status === "AVAILABLE").length} hubs open`}
-                  </span>
-                </div>
-                <p className="mt-2 text-[11px] text-[#A1A1AA] truncate">
-                  {activeBooking
-                    ? `PIN #${activeBooking.gatePin} • ${activeBooking.checkedInBy ?? "Reserved"}`
-                    : "Tap to pick a street bay"}
-                </p>
-              </div>
+              <CarFront className="w-3.5 h-3.5" />
+              <span>Car</span>
             </button>
-
             <button
               type="button"
-              onClick={() => setMobileScreen("driver-book")}
-              className="text-left rounded-2xl bg-[#FFFFFF] border border-[#E5E4DF] p-4 sm:p-5 flex flex-col justify-between min-h-[132px] cursor-pointer hover:border-[#171717] active:scale-[0.99]"
+              onClick={() => setSelectedVehicleId(bikeVehicle.id)}
+              className={`h-9 px-4 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer ${
+                isBike
+                  ? "bg-[#222120] text-[#FFFFFF]"
+                  : "text-[#5C554C] hover:text-[#222120]"
+              }`}
             >
-              <div className="flex items-center gap-1.5 text-xs text-[#52525B]">
-                <Navigation className="w-4 h-4 text-[#C2410C]" strokeWidth={1.75} />
-                <span>{activeBooking ? "Remaining" : "Nearest Bay"}</span>
-              </div>
-
-              <div>
-                <div className="flex items-baseline gap-2">
-                  <span
-                    className={`text-xl sm:text-2xl font-semibold tabular-nums ${
-                      activeBooking?.state === "OVERSTAY"
-                        ? "text-[#B91C1C]"
-                        : "text-[#171717]"
-                    }`}
-                  >
-                    {activeBooking
-                      ? activeBooking.state === "OVERSTAY"
-                        ? `+${activeBooking.overstayMinutes}m`
-                        : `${remH}h ${remM}m`
-                      : `${nearestSpot.distanceKm} km`}
-                  </span>
-                  <span className="text-xs text-[#71717A] tabular-nums">
-                    {activeBooking
-                      ? activeBooking.state === "OVERSTAY"
-                        ? `+${formatINR(activeBooking.overstayFee)} fine`
-                        : `${formatINR(activeBooking.hourlyRate)}/hr`
-                      : `${nearestSpot.walkMins}m walk`}
-                  </span>
-                </div>
-                <p className="mt-1.5 text-[11px] text-[#71717A] truncate">
-                  {activeBooking
-                    ? activeBooking.state === "OVERSTAY"
-                      ? "Overstay penalty active"
-                      : activeBooking.spotTitle
-                    : "Slide hourly booking"}
-                </p>
-              </div>
+              <Bike className="w-3.5 h-3.5" />
+              <span>Bike</span>
             </button>
           </div>
+        </div>
 
-          {/* 4 Quick Shortcuts Strip */}
-          <div className="grid grid-cols-4 gap-2">
-            {(
-              [
-                { label: "Find Bay", icon: MapPin, target: "driver-map" },
-                {
-                  label:
-                    activeBooking?.state === "RESERVED"
-                      ? "Check-In"
-                      : "Pass",
-                  icon: QrCode,
-                  target:
-                    activeBooking?.state === "RESERVED"
-                      ? "driver-checkin"
-                      : "driver-timer",
-                },
-                { label: formatINR(walletBalance), icon: Wallet, target: "driver-payment" },
-                { label: "Help Desk", icon: MessageSquareText, target: "ai-support" },
-              ] as {
-                label: string;
-                icon: React.ComponentType<{
-                  className?: string;
-                  strokeWidth?: number;
-                }>;
-                target: MobileScreenId;
-              }[]
-            ).map((q) => {
-              const Icon = q.icon;
+        {/* Clean Vehicle Stage */}
+        <div className="rounded-2xl bg-[#FBF9F5] border border-[#E8E1D5] px-4 py-4 flex items-center justify-center">
+          <img
+            src={getVehiclePhoto(vehicle.type)}
+            alt={vehicle.name}
+            className="w-full max-w-[380px] h-[155px] sm:h-[185px] object-contain mix-blend-multiply"
+          />
+        </div>
+
+        {/* 3 Car Options OR 1 Bike Option */}
+        {!isBike ? (
+          <div className="grid grid-cols-3 gap-2.5">
+            {carVehicles.map((v) => {
+              const active = v.id === vehicle.id;
+              const sizeLabel =
+                v.type === "Hatchback"
+                  ? "Hatchback"
+                  : v.type === "SUV"
+                  ? "SUV / XUV"
+                  : "Sedan";
               return (
                 <button
-                  key={q.label}
+                  key={v.id}
                   type="button"
-                  onClick={() => setMobileScreen(q.target)}
-                  className="rounded-xl bg-[#FFFFFF] border border-[#E5E4DF] py-3 px-2 flex flex-col items-center justify-center gap-1 hover:border-[#171717] active:scale-95 transition-transform duration-100 cursor-pointer"
+                  onClick={() => setSelectedVehicleId(v.id)}
+                  className={`rounded-2xl border p-3 text-left cursor-pointer transition-transform active:scale-95 ${
+                    active
+                      ? "bg-[#FDF0E8] border-[#D45B29] ring-1 ring-[#D45B29]/25"
+                      : "bg-[#FBF9F5] border-[#E8E1D5] hover:border-[#222120]"
+                  }`}
                 >
-                  <Icon className="w-4 h-4 text-[#C2410C]" strokeWidth={1.75} />
-                  <span className="text-[11px] font-semibold text-[#171717] tabular-nums truncate max-w-full">
-                    {q.label}
-                  </span>
+                  <div className="flex items-center justify-between gap-1">
+                    <span className="text-xs font-semibold text-[#222120]">
+                      {sizeLabel}
+                    </span>
+                    {v.type === "SUV" ? (
+                      <Truck
+                        className={`w-3.5 h-3.5 ${
+                          active ? "text-[#D45B29]" : "text-[#7A7267]"
+                        }`}
+                      />
+                    ) : (
+                      <CarFront
+                        className={`w-3.5 h-3.5 ${
+                          active ? "text-[#D45B29]" : "text-[#7A7267]"
+                        }`}
+                      />
+                    )}
+                  </div>
+                  <p className="mt-1 text-[11px] text-[#5C554C] truncate">
+                    {v.name}
+                  </p>
                 </button>
               );
             })}
           </div>
-        </div>
-
-        <div className="lg:col-span-5 space-y-4">
-          <div className="rounded-2xl bg-[#FFFFFF] border border-[#E5E4DF] p-4 space-y-3">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2 text-xs font-semibold text-[#171717]">
-                <MapPin className="w-4 h-4 text-[#C2410C]" strokeWidth={1.75} />
-                <span>Live Bengaluru Street Grid</span>
-              </div>
-              <button
-                type="button"
-                onClick={() => setMobileScreen("driver-map")}
-                className="text-xs font-semibold text-[#C2410C] hover:underline cursor-pointer"
-              >
-                Full Map
-              </button>
-            </div>
-
-            <WarmMap
-              spots={spots}
-              selectedSpotId={selectedSpotId}
-              onSelectSpot={setSelectedSpotId}
-              heightClass="h-[220px]"
-              compact
-            />
-
-            <div className="rounded-xl bg-[#F6F5F1] border border-[#E5E4DF] p-3 flex items-center justify-between gap-3">
-              <div className="min-w-0">
-                <p className="text-xs font-semibold text-[#171717] truncate">
-                  {nearestSpot.title}
+        ) : (
+          <div className="rounded-2xl border border-[#D45B29] bg-[#FDF0E8] p-3.5 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <span className="h-9 w-9 rounded-xl bg-[#D45B29] text-[#FFFFFF] flex items-center justify-center shrink-0">
+                <Bike className="w-4 h-4" />
+              </span>
+              <div>
+                <p className="text-xs font-semibold text-[#222120]">
+                  Two-Wheeler • {bikeVehicle.name}
                 </p>
-                <p className="text-[11px] text-[#71717A] truncate">
-                  {nearestSpot.address}
-                </p>
-                <p className="mt-1 text-xs font-semibold text-[#171717] tabular-nums">
-                  {formatINR(nearestSpot.hourlyRate)}/hr •{" "}
-                  <span className="text-[#C2410C]">
-                    {nearestSpot.todaySlots.filter((s) => s.status === "FREE").length} open slots today
-                  </span>
+                <p className="text-[11px] text-[#5C554C]">
+                  Fits all compact &amp; courtyard bike bays across Bengaluru
                 </p>
               </div>
-              <img
-                src={getSpotPhoto(nearestSpot.photoVariant)}
-                alt={nearestSpot.title}
-                className="w-20 h-14 rounded-xl object-cover border border-[#E5E4DF] shrink-0"
-              />
             </div>
-
-            <button
-              type="button"
-              onClick={() => {
-                setSelectedSpotId(nearestSpot.id);
-                setMobileScreen("driver-book");
-              }}
-              className="w-full h-11 rounded-xl bg-[#C2410C] text-[#FFFFFF] text-xs font-semibold hover:bg-[#9A3412] active:scale-[0.99] cursor-pointer"
-            >
-              Book Time Window • {formatINR(nearestSpot.hourlyRate)}/hr
-            </button>
+            <Check className="w-4 h-4 text-[#D45B29] shrink-0" />
           </div>
-        </div>
+        )}
+
+        {/* Primary CTA to Open Map & Find Parking */}
+        <button
+          type="button"
+          onClick={() => setMobileScreen("driver-map")}
+          className="w-full h-12 rounded-2xl bg-[#D45B29] text-[#FFFFFF] text-sm font-semibold hover:bg-[#B5451B] active:scale-[0.99] cursor-pointer flex items-center justify-center gap-2 shadow-sm"
+        >
+          <MapPin className="w-4 h-4" />
+          <span>Find Parking for {vehicle.type === "Car" ? "Sedan" : vehicle.type}</span>
+          <ChevronRight className="w-4 h-4" />
+        </button>
+      </div>
+
+      {/* Subtle Secondary Quick Links */}
+      <div className="grid grid-cols-3 gap-2.5">
+        <button
+          type="button"
+          onClick={() => setMobileScreen("driver-payment")}
+          className="rounded-2xl bg-[#FFFFFF] border border-[#E8E1D5] p-3.5 text-left hover:border-[#222120] active:scale-95 cursor-pointer"
+        >
+          <Wallet className="w-4 h-4 text-[#D45B29]" strokeWidth={1.75} />
+          <p className="mt-2 text-xs font-semibold text-[#222120] tabular-nums">
+            {formatINR(walletBalance)}
+          </p>
+          <p className="text-[11px] text-[#7A7267]">Wallet</p>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setMobileScreen("ai-support")}
+          className="rounded-2xl bg-[#FFFFFF] border border-[#E8E1D5] p-3.5 text-left hover:border-[#222120] active:scale-95 cursor-pointer"
+        >
+          <MessageSquareText className="w-4 h-4 text-[#D45B29]" strokeWidth={1.75} />
+          <p className="mt-2 text-xs font-semibold text-[#222120]">
+            Help Chat
+          </p>
+          <p className="text-[11px] text-[#7A7267]">24/7 Support</p>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setMobileScreen("driver-receipts")}
+          className="rounded-2xl bg-[#FFFFFF] border border-[#E8E1D5] p-3.5 text-left hover:border-[#222120] active:scale-95 cursor-pointer"
+        >
+          <CreditCard className="w-4 h-4 text-[#D45B29]" strokeWidth={1.75} />
+          <p className="mt-2 text-xs font-semibold text-[#222120]">
+            Receipts
+          </p>
+          <p className="text-[11px] text-[#7A7267]">GST Invoices</p>
+        </button>
       </div>
     </div>
   );
@@ -920,43 +893,6 @@ export function DriverBookScreen() {
               <span>{conflictMessage}</span>
             </div>
           )}
-
-          {/* Detailed Hour Pills (scrollable/compact confirmation) */}
-          <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2">
-            {slots.map((sl) => {
-              const isSelected = selectedRange.includes(sl.hour);
-              const isUnavailableSlot = sl.status !== "FREE";
-
-              return (
-                <button
-                  key={sl.hour}
-                  type="button"
-                  disabled={isUnavailableSlot}
-                  onClick={() => setStartHour(sl.hour)}
-                  className={`py-2 px-2 rounded-xl border text-center tabular-nums ${
-                    isUnavailableSlot
-                      ? "bg-[#EFEDE7] border-[#E5E4DF] text-[#A1A1AA] line-through cursor-not-allowed"
-                      : isSelected
-                      ? "bg-[#171717] border-[#171717] text-[#FFFFFF] cursor-pointer"
-                      : "bg-[#FFFFFF] border-[#E5E4DF] text-[#171717] hover:border-[#C2410C] cursor-pointer"
-                  }`}
-                >
-                  <p className="text-[11px] font-semibold">{sl.label}</p>
-                  <p
-                    className={`text-[10px] ${
-                      isSelected ? "text-[#F59E0B]" : "text-[#71717A]"
-                    }`}
-                  >
-                    {sl.status === "BOOKED"
-                      ? "Booked"
-                      : sl.status === "BLOCKED"
-                      ? "Paused"
-                      : formatINR(spot.hourlyRate)}
-                  </p>
-                </button>
-              );
-            })}
-          </div>
         </div>
       </div>
 
@@ -2232,11 +2168,6 @@ export function DriverProfileScreen() {
 
   const items = [
     {
-      label: "Vehicles & Plates",
-      icon: CarFront,
-      onClick: () => setMobileScreen("driver-vehicles"),
-    },
-    {
       label: `ParkVolt Wallet (${formatINR(walletBalance)})`,
       icon: Wallet,
       onClick: () => setMobileScreen("driver-payment"),
@@ -2247,7 +2178,7 @@ export function DriverProfileScreen() {
       onClick: () => setMobileScreen("driver-receipts"),
     },
     {
-      label: "Help & Instant Refunds",
+      label: "Help Chatbot & Instant Refunds",
       icon: MessageSquareText,
       onClick: () => setMobileScreen("ai-support"),
     },

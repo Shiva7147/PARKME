@@ -236,9 +236,10 @@ export function ParkVoltProvider({ children }: { children: React.ReactNode }) {
     () =>
       bookings.find(
         (b) =>
-          b.state === "RESERVED" ||
-          b.state === "PARKED" ||
-          b.state === "OVERSTAY"
+          b.driverName === "Aarav Mehta" &&
+          (b.state === "RESERVED" ||
+            b.state === "PARKED" ||
+            b.state === "OVERSTAY")
       ) ?? null,
     [bookings]
   );
@@ -405,7 +406,8 @@ export function ParkVoltProvider({ children }: { children: React.ReactNode }) {
     setBookings((prev) => [
       newBooking,
       ...prev.map((b) =>
-        b.state === "PARKED" || b.state === "RESERVED" || b.state === "OVERSTAY"
+        b.driverName === "Aarav Mehta" &&
+        (b.state === "PARKED" || b.state === "RESERVED" || b.state === "OVERSTAY")
           ? { ...b, state: "COMPLETED" as const }
           : b
       ),

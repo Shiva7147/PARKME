@@ -385,14 +385,14 @@ export function MobileBottomTabBar() {
       ? [
           { id: "driver-home", label: "Home", icon: Home },
           { id: "driver-map", label: "Find", icon: MapPin },
-          { id: "driver-vehicles", label: "Garage", icon: CarFront },
           { id: "driver-payment", label: "Wallet", icon: Wallet },
+          { id: "ai-support", label: "Help", icon: MessageSquareText },
           { id: "driver-profile", label: "Account", icon: User },
         ]
       : [
-          { id: "vendor-dashboard", label: "Host", icon: Store },
+          { id: "vendor-dashboard", label: "Garage", icon: Store },
           { id: "vendor-add-spot", label: "Add Bay", icon: PlusCircle },
-          { id: "ai-support", label: "AI Desk", icon: MessageSquareText },
+          { id: "ai-support", label: "Help", icon: MessageSquareText },
           { id: "driver-receipts", label: "Payouts", icon: Wallet },
           { id: "driver-profile", label: "Account", icon: User },
         ];
@@ -400,7 +400,7 @@ export function MobileBottomTabBar() {
   return (
     <nav
       aria-label="Primary mobile navigation"
-      className="lg:hidden fixed bottom-0 inset-x-0 z-40 border-t border-[#E5E4E0] bg-[#FFFFFF] px-2 pt-1.5 pb-[max(8px,env(safe-area-inset-bottom))]"
+      className="lg:hidden fixed bottom-0 inset-x-0 z-40 border-t border-[#E8E1D5] bg-[#FFFFFF] px-2 pt-1.5 pb-[max(8px,env(safe-area-inset-bottom))]"
     >
       <div className="grid grid-cols-5 gap-1">
         {tabs.map((tab) => {
@@ -412,10 +412,7 @@ export function MobileBottomTabBar() {
                 mobileScreen === "driver-timer" ||
                 mobileScreen === "driver-complete")) ||
             (tab.id === "driver-map" && mobileScreen === "driver-book") ||
-            (tab.id === "driver-payment" && mobileScreen === "driver-receipts") ||
-            (tab.id === "driver-profile" &&
-              userRole === "driver" &&
-              mobileScreen === "ai-support");
+            (tab.id === "driver-payment" && mobileScreen === "driver-receipts");
           return (
             <button
               key={tab.id}
@@ -426,16 +423,16 @@ export function MobileBottomTabBar() {
               }}
               className={`relative min-h-[50px] py-1.5 rounded-xl flex flex-col items-center justify-center gap-0.5 cursor-pointer active:scale-95 transition-transform duration-100 ${
                 active
-                  ? "text-[#18181B] bg-[#F2F1EF]"
-                  : "text-[#71717A] hover:text-[#18181B]"
+                  ? "text-[#222120] bg-[#F0EBE1]"
+                  : "text-[#7A7267] hover:text-[#222120]"
               }`}
             >
               {active && (
-                <span className="absolute top-0.5 h-0.5 w-6 rounded-full bg-[#D97706]" />
+                <span className="absolute top-0.5 h-0.5 w-6 rounded-full bg-[#D45B29]" />
               )}
               <Icon
                 className={`w-[19px] h-[19px] ${
-                  active ? "text-[#D97706]" : ""
+                  active ? "text-[#D45B29]" : ""
                 }`}
                 strokeWidth={active ? 2 : 1.75}
               />

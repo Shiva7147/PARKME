@@ -101,12 +101,12 @@ export default function RealBengaluruMap({
       const isEv = spot.vehicleTypes.includes("EV");
 
       const bg = isBlocked
-        ? "#71717A"
+        ? "#7A7267"
         : isSelected
-        ? "#C2410C"
-        : "#171717";
-      const badgeBg = isSelected ? "#FFFFFF" : isBlocked ? "#52525B" : "#D97706";
-      const badgeColor = isSelected ? "#C2410C" : "#FFFFFF";
+        ? "#D45B29"
+        : "#222120";
+      const badgeBg = isSelected ? "#FFFFFF" : isBlocked ? "#5C554C" : "#E9A13B";
+      const badgeColor = isSelected ? "#D45B29" : "#222120";
       const glyph = isBlocked ? "×" : isEv ? "⚡" : "P";
 
       const icon = L.divIcon({

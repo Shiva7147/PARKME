@@ -17,7 +17,6 @@ import {
   DriverReceiptsScreen,
   DriverSubNav,
   DriverTimerScreen,
-  DriverVehiclesScreen,
 } from "@/components/mobile/DriverScreens";
 import {
   VendorAddSpotScreen,
@@ -56,7 +55,7 @@ function AppShell() {
       case "driver-book":
         return <DriverBookScreen key={selectedSpotId} />;
       case "driver-vehicles":
-        return <DriverVehiclesScreen />;
+        return <DriverHomeScreen />;
       case "driver-payment":
         return <DriverPaymentScreen />;
       case "driver-checkin":
@@ -81,7 +80,7 @@ function AppShell() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F6F5F1] text-[#171717] pv-enter">
+    <div className="min-h-screen flex flex-col bg-[#FBF9F5] text-[#222120] pv-enter">
       <ShellHeader
         onOpenTour={() => setTourOpen(true)}
         onOpenFeatures={() => setFeaturesOpen(true)}

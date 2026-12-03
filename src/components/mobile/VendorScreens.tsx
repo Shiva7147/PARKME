@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import {
   ArrowUpRight,
   Calendar,
+  CarFront,
   CheckCircle2,
   ChevronLeft,
   Clock,
@@ -15,6 +16,7 @@ import {
   Star,
   ToggleLeft,
   ToggleRight,
+  Users,
 } from "lucide-react";
 import { useParkVolt } from "@/lib/store";
 import { ParkingSpot, VehicleType } from "@/lib/types";
@@ -24,7 +26,7 @@ import { getSpotPhoto } from "../ParkVoltAssets";
 export function VendorDashboardScreen() {
   const {
     spots,
-    activeBooking,
+    bookings,
     commissionPct,
     vendorAvailableBalance,
     payouts,
@@ -37,6 +39,17 @@ export function VendorDashboardScreen() {
   } = useParkVolt();
 
   const vendorSpots = spots.filter((s) => s.vendorId === "vendor-1");
+  const totalVendorBays = vendorSpots.reduce((sum, s) => sum + s.totalBays, 0);
+  const openVendorBays = vendorSpots.reduce(
+    (sum, s) => sum + (s.status === "BLOCKED_BY_VENDOR" ? 0 : s.availableBays),
+    0
+  );
+  const vendorAllotments = bookings.filter(
+    (b) =>
+      vendorSpots.some((s) => s.id === b.spotId) &&
+      (b.state === "PARKED" || b.state === "RESERVED" || b.state === "OVERSTAY")
+  );
+
   const [slotSpotId, setSlotSpotId] = useState<string>(
     vendorSpots[0]?.id ?? "spot-1"
   );
@@ -51,143 +64,178 @@ export function VendorDashboardScreen() {
     : [];
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-5 pv-enter">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl sm:text-2xl font-semibold text-[#18181B]">
-            Vendor Host Desk
+          <p className="text-[11px] font-semibold text-[#D45B29]">
+            Host Garage Dashboard
+          </p>
+          <h1 className="text-xl sm:text-2xl font-semibold text-[#222120] tracking-tight">
+            Your Garage &amp; Live Allotments
           </h1>
-          <p className="text-xs text-[#71717A]">
-            Auto-syncs when drivers park + hourly slot override, rate control &amp; instant IMPS payouts
+          <p className="text-xs text-[#7A7267] mt-0.5">
+            {vendorSpots.length} garages • {openVendorBays}/{totalVendorBays} bays open • {vendorAllotments.length} drivers allotted right now
           </p>
         </div>
         <button
           type="button"
           onClick={() => setMobileScreen("vendor-add-spot")}
-          className="px-4 py-2.5 rounded-xl bg-[#18181B] text-[#FFFFFF] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer hover:bg-[#27272A]"
+          className="h-10 px-4 rounded-xl bg-[#D45B29] text-[#FFFFFF] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer hover:bg-[#B5451B] active:scale-95"
         >
-          <Plus className="w-3.5 h-3.5 text-[#D97706]" />
+          <Plus className="w-4 h-4" />
           <span>Add Parking Space</span>
         </button>
       </div>
 
-      {/* Top Row: Earnings + Withdraw + Live Auto-Synced Booking */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div className="rounded-2xl bg-[#18181B] p-5 text-[#FFFFFF] flex flex-col justify-between gap-4">
-          <div className="flex items-center justify-between">
+      {/* Top Row: Garage Balance & Summary + People Allotted Right Now */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+        <div className="lg:col-span-5 rounded-2xl bg-[#222120] p-5 text-[#FFFFFF] flex flex-col justify-between gap-4">
+          <div className="flex items-start justify-between gap-3">
             <div>
-              <p className="text-xs text-[#A1A1AA]">
-                Available Host Balance (after {commissionPct}% fee)
+              <p className="text-xs text-[#D6CBB9]">
+                Host Balance (after {commissionPct}% fee)
               </p>
-              <p className="mt-1.5 text-2xl sm:text-3xl font-semibold tabular-nums">
+              <p className="mt-1 text-3xl font-semibold tabular-nums">
                 {formatINR(vendorAvailableBalance)}
               </p>
-              <p className="mt-1 text-[11px] text-[#D4D4D8]">
-                Razorpay Route • HDFC Bank •••• 9182
+              <p className="mt-1 text-[11px] text-[#A19789]">
+                HDFC Bank •••• 9182 • Razorpay Route
               </p>
             </div>
-            <div className="h-12 w-12 rounded-xl bg-[#D97706] flex items-center justify-center shrink-0">
+            <div className="h-11 w-11 rounded-xl bg-[#D45B29] flex items-center justify-center shrink-0">
               <IndianRupee className="w-5 h-5" />
             </div>
           </div>
 
-          <div className="flex items-center justify-between gap-3 pt-3 border-t border-[#27272A]">
-            <span className="text-[11px] text-[#A1A1AA]">
-              Last payout: {payouts[0]?.utr ?? "UTR519084"}
+          <div className="grid grid-cols-3 gap-2 pt-2 border-t border-[#33302E] text-center">
+            <div className="rounded-xl bg-[#33302E] p-2">
+              <p className="text-[10px] text-[#D6CBB9]">Garages</p>
+              <p className="text-sm font-semibold tabular-nums">{vendorSpots.length}</p>
+            </div>
+            <div className="rounded-xl bg-[#33302E] p-2">
+              <p className="text-[10px] text-[#D6CBB9]">Open Bays</p>
+              <p className="text-sm font-semibold tabular-nums">
+                {openVendorBays}/{totalVendorBays}
+              </p>
+            </div>
+            <div className="rounded-xl bg-[#33302E] p-2">
+              <p className="text-[10px] text-[#D6CBB9]">Rating</p>
+              <p className="text-sm font-semibold tabular-nums inline-flex items-center justify-center gap-1">
+                <Star className="w-3 h-3 text-[#E9A13B] fill-[#E9A13B]" />
+                <span>4.9</span>
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center justify-between gap-3 pt-2 border-t border-[#33302E]">
+            <span className="text-[11px] text-[#A19789] truncate">
+              Last UTR: {payouts[0]?.utr ?? "UTR519084"}
             </span>
             <button
               type="button"
               onClick={vendorRequestPayout}
               disabled={vendorAvailableBalance <= 0}
-              className="px-3.5 py-1.5 rounded-lg bg-[#D97706] text-[#FFFFFF] text-xs font-semibold inline-flex items-center gap-1 hover:bg-[#B45309] disabled:opacity-40 cursor-pointer"
+              className="h-9 px-3.5 rounded-xl bg-[#D45B29] text-[#FFFFFF] text-xs font-semibold inline-flex items-center gap-1 hover:bg-[#B5451B] disabled:opacity-40 cursor-pointer shrink-0"
             >
-              <span>Withdraw Now</span>
+              <span>Withdraw</span>
               <ArrowUpRight className="w-3.5 h-3.5" />
             </button>
           </div>
         </div>
 
-        {activeBooking ? (
-          <div className="rounded-2xl bg-[#FFFFFF] border border-[#D97706] p-5 space-y-3 flex flex-col justify-between">
-            <div className="flex items-center justify-between">
-              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#B45309]">
-                <span className="h-2 w-2 rounded-full bg-[#D97706]" />
-                {activeBooking.state === "PARKED"
-                  ? "AUTO-SYNCED: CAR PARKED"
-                  : activeBooking.state === "OVERSTAY"
-                  ? "OVERSTAY ALERT"
-                  : "INCOMING RESERVATION"}
-              </span>
-              <span className="text-[11px] font-mono text-[#71717A]">
-                {activeBooking.id} • PIN #{activeBooking.gatePin}
-              </span>
+        {/* Live Allotted Drivers Card */}
+        <div className="lg:col-span-7 rounded-2xl bg-[#FFFFFF] border border-[#E8E1D5] p-5 space-y-3 flex flex-col justify-between">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <Users className="w-4 h-4 text-[#D45B29]" />
+              <h2 className="text-sm font-semibold text-[#222120]">
+                People Allotted Right Now ({vendorAllotments.length})
+              </h2>
             </div>
-
-            <div className="flex items-center justify-between gap-3">
-              <div>
-                <p className="text-sm font-semibold text-[#18181B]">
-                  {activeBooking.driverName} • {activeBooking.vehicleName}
-                </p>
-                <p className="text-xs text-[#52525B] font-mono">
-                  {activeBooking.vehiclePlate} • {activeBooking.startTime}–
-                  {activeBooking.endTime}
-                </p>
-              </div>
-              <span className="text-sm font-semibold text-[#18181B] tabular-nums shrink-0">
-                {formatINR(activeBooking.vendorNetPayout)} net
-              </span>
-            </div>
-
-            {activeBooking.state === "RESERVED" ? (
-              <button
-                type="button"
-                onClick={() => markAsParked("Vendor Gate PIN")}
-                className="w-full py-2.5 rounded-xl bg-[#18181B] text-[#FFFFFF] text-xs font-semibold cursor-pointer"
-              >
-                Verify Gate PIN #{activeBooking.gatePin} &amp; Mark Parked
-              </button>
-            ) : (
-              <p className="text-[11px] text-[#71717A]">
-                Checked in via {activeBooking.checkedInBy ?? "Driver QR"} • Slot automatically locked on Driver Map
-              </p>
-            )}
+            <span className="px-2.5 py-0.5 rounded-full bg-[#FDF0E8] border border-[#F5CDB9] text-[10px] font-semibold text-[#B5451B]">
+              Live Bay Sync
+            </span>
           </div>
-        ) : (
-          <div className="rounded-2xl bg-[#FFFFFF] border border-[#E5E4E0] p-5 flex flex-col justify-between gap-3">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-[#18181B]">
-                Today&apos;s Host Performance
-              </span>
-              <span className="px-2 py-0.5 rounded-md bg-[#FEF3C7] text-[#B45309] text-[10px] font-semibold">
-                Live Sync Ready
-              </span>
+
+          {vendorAllotments.length === 0 ? (
+            <div className="rounded-xl bg-[#FBF9F5] border border-[#E8E1D5] p-4 text-xs text-[#7A7267]">
+              No drivers currently allotted. New reservations appear here automatically.
             </div>
-            <div className="grid grid-cols-3 gap-2.5 text-center">
-              <div className="rounded-xl bg-[#F7F7F6] border border-[#E5E4E0] p-2.5">
-                <p className="text-[10px] text-[#71717A]">Occupancy</p>
-                <p className="text-sm font-semibold text-[#18181B] tabular-nums mt-0.5">
-                  64%
-                </p>
-              </div>
-              <div className="rounded-xl bg-[#F7F7F6] border border-[#E5E4E0] p-2.5">
-                <p className="text-[10px] text-[#71717A]">Bookings</p>
-                <p className="text-sm font-semibold text-[#18181B] tabular-nums mt-0.5">
-                  4 Today
-                </p>
-              </div>
-              <div className="rounded-xl bg-[#F7F7F6] border border-[#E5E4E0] p-2.5">
-                <p className="text-[10px] text-[#71717A]">Host Rating</p>
-                <p className="text-sm font-semibold text-[#18181B] tabular-nums mt-0.5 inline-flex items-center justify-center gap-1">
-                  <Star className="w-3.5 h-3.5 text-[#D97706] fill-[#D97706]" />
-                  <span>4.9</span>
-                </p>
-              </div>
+          ) : (
+            <div className="space-y-2.5">
+              {vendorAllotments.map((b) => {
+                const isOverstay = b.state === "OVERSTAY";
+                const isParked = b.state === "PARKED";
+                return (
+                  <div
+                    key={b.id}
+                    className={`rounded-xl border p-3.5 flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 ${
+                      isOverstay
+                        ? "bg-[#FEE2E2]/50 border-[#FCA5A5]"
+                        : "bg-[#FBF9F5] border-[#E8E1D5]"
+                    }`}
+                  >
+                    <div className="flex items-start gap-2.5 min-w-0">
+                      <span
+                        className={`h-9 w-9 rounded-xl flex items-center justify-center shrink-0 ${
+                          isOverstay
+                            ? "bg-[#B91C1C] text-[#FFFFFF]"
+                            : isParked
+                            ? "bg-[#222120] text-[#E9A13B]"
+                            : "bg-[#FDF0E8] text-[#D45B29] border border-[#F5CDB9]"
+                        }`}
+                      >
+                        <CarFront className="w-4 h-4" />
+                      </span>
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <p className="text-xs font-semibold text-[#222120]">
+                            {b.driverName} • {b.vehicleName}
+                          </p>
+                          <span
+                            className={`px-2 py-0.5 rounded-md text-[10px] font-semibold ${
+                              isOverstay
+                                ? "bg-[#FEE2E2] text-[#B91C1C]"
+                                : isParked
+                                ? "bg-[#222120] text-[#FFFFFF]"
+                                : "bg-[#FDF0E8] text-[#B5451B]"
+                            }`}
+                          >
+                            {b.state}
+                          </span>
+                        </div>
+                        <p className="text-[11px] text-[#5C554C] truncate mt-0.5">
+                          {b.spotTitle} •{" "}
+                          <span className="font-mono text-[#222120]">
+                            {b.vehiclePlate}
+                          </span>
+                        </p>
+                        <p className="text-[10px] text-[#7A7267] font-mono">
+                          {b.startTime}–{b.endTime} • Gate PIN #{b.gatePin}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2 shrink-0">
+                      <span className="text-xs font-semibold text-[#222120] tabular-nums">
+                        {formatINR(b.vendorNetPayout)} net
+                      </span>
+                      {b.state === "RESERVED" && b.driverName === "Aarav Mehta" && (
+                        <button
+                          type="button"
+                          onClick={() => markAsParked("Vendor Gate PIN")}
+                          className="h-8 px-3 rounded-lg bg-[#D45B29] text-[#FFFFFF] text-[11px] font-semibold cursor-pointer"
+                        >
+                          Verify PIN
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
             </div>
-            <p className="text-[11px] text-[#71717A]">
-              Next booked window: Indiranagar 100ft Bay (02:00 PM – 03:00 PM). Incoming drivers appear here automatically.
-            </p>
-          </div>
-        )}
+          )}
+        </div>
       </div>
 
       {/* Hourly Slot Schedule Manager */}

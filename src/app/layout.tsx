@@ -26,7 +26,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#F7F7F6",
+  themeColor: "#FBF9F5",
 };
 
 export default function RootLayout({
@@ -39,7 +39,7 @@ export default function RootLayout({
       lang="en"
       className={`${plusJakarta.variable} ${jetbrainsMono.variable} h-full`}
     >
-      <body className="min-h-full flex flex-col bg-[#F7F7F6] text-[#18181B]">
+      <body className="min-h-full flex flex-col bg-[#FBF9F5] text-[#222120]">
         {children}
       </body>
     </html>
